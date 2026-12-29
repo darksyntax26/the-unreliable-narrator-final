@@ -29,7 +29,7 @@ function TopBarAvatar({ account }: { account: PublicAccount }) {
     return (
       <span
         aria-hidden="true"
-        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f5b841]/55 bg-[#17233a] font-serif text-[10px] font-semibold text-[#fcd37d]"
+        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f5b841]/55 bg-[#17233a] font-serif text-[11px] font-semibold text-[#fcd37d]"
       >
         {getDisplayInitials(account.displayName, account.email)}
       </span>
@@ -123,7 +123,7 @@ export function TopBar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-rule)] bg-[#0a101d]/95">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Wordmark with tiny decorative archive tick */}
         <button
           type="button"
@@ -144,13 +144,16 @@ export function TopBar({
               <line x1="10" y1="10" x2="13.5" y2="12" stroke="#e63956" strokeWidth="1.2" strokeLinecap="round" />
             </svg>
           </span>
-          <span className="font-serif text-base xl:text-xl font-semibold tracking-wide text-[#f1f5f9] group-hover:text-[#fcd37d]">
+          <span className="font-serif text-base sm:text-lg xl:text-xl font-semibold tracking-wide text-[#f1f5f9] group-hover:text-[#fcd37d]">
             The Unreliable Narrator
           </span>
         </button>
 
-        {/* Desktop sliding pill navigation */}
-        <nav className="hidden lg:flex items-center" aria-label="Primary navigation">
+        {/* Desktop sliding pill navigation (use xl when 8 case tabs are shown to prevent crowding at 1024-1279px) */}
+        <nav
+          className={`${inCase ? 'hidden xl:flex' : 'hidden lg:flex'} items-center`}
+          aria-label="Primary navigation"
+        >
           <SlidingPillNav
             items={pillItems}
             activeId={activePillId}
@@ -167,7 +170,7 @@ export function TopBar({
         </nav>
 
         {/* Right actions: audio + settings + account + primary CTA */}
-        <div className="hidden lg:flex items-center gap-2 shrink-0">
+        <div className={`${inCase ? 'hidden xl:flex' : 'hidden lg:flex'} items-center gap-2 shrink-0`}>
           <AudioControls compact={inCase} />
           <button
             type="button"
@@ -230,7 +233,7 @@ export function TopBar({
         </div>
 
         {/* Mobile / tablet controls */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className={`flex items-center gap-2 ${inCase ? 'xl:hidden' : 'lg:hidden'}`}>
           <AudioControls compact />
           <button
             type="button"
@@ -256,7 +259,7 @@ export function TopBar({
 
       {/* Mobile / tablet slide-down nav */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[var(--color-rule)] bg-[#0a101d] px-4 py-4">
+        <div className={`${inCase ? 'xl:hidden' : 'lg:hidden'} border-t border-[var(--color-rule)] bg-[#0a101d] px-4 py-4`}>
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {navItems.map((item) => (
               <button
@@ -292,7 +295,7 @@ export function TopBar({
               >
                 <TopBarAvatar account={account} />
                 <span className="truncate">{account.displayName}</span>
-                <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+                <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                   Dossier
                 </span>
               </button>

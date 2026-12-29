@@ -110,7 +110,7 @@ function TypewriterReply({
         />
       )}
       {isTyping && (
-        <span className="mt-1.5 block font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748b]">
+        <span className="mt-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
           Click or Enter to finish transcript
         </span>
       )}
@@ -319,7 +319,7 @@ export function InterrogationView({
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Investigation Workspace</span>
           </button>
-          <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#f1f5f9]">
+          <h1 className="fluid-page-title mt-2 font-serif font-semibold text-[#f1f5f9]">
             Witness Interrogation
           </h1>
           <p className="mt-1 text-sm text-[#a3b3c9]">
@@ -378,7 +378,7 @@ export function InterrogationView({
           </div>
 
           <div className="flex-1 p-5 sm:p-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
               {activeWitness.role}
             </p>
             <h2 className="mt-1 font-serif text-2xl font-semibold text-[#f1f5f9]">
@@ -390,13 +390,13 @@ export function InterrogationView({
 
             <dl className="mt-4 space-y-2.5 border-t border-[var(--color-rule)] pt-4 text-xs">
               <div>
-                <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                   Location During Event
                 </dt>
                 <dd className="mt-0.5 text-[#f1f5f9]">{activeWitness.locationDuringCrime}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                   Demeanor
                 </dt>
                 <dd className="mt-0.5 text-[#a3b3c9]">{activeWitness.demeanor}</dd>
@@ -404,7 +404,7 @@ export function InterrogationView({
             </dl>
 
             <div className="mt-4 border-t border-[var(--color-rule)] pt-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2dd4bf]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#2dd4bf]">
                 Suggested Inquiries
               </p>
               <div className="mt-2.5 space-y-2">
@@ -418,7 +418,7 @@ export function InterrogationView({
                       onClick={() => handleSuggested(uq.question)}
                       className="w-full rounded-sm border border-[#f5b841]/55 bg-[#f5b841]/10 px-3 py-2 text-left text-xs leading-snug text-[#f1f5f9] hover:bg-[#f5b841]/18 disabled:opacity-50 cursor-pointer"
                     >
-                      <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-wider text-[#fcd37d]">
+                      <span className="mb-0.5 block font-mono text-[11px] uppercase tracking-wider text-[#fcd37d]">
                         Unlocked via {uq.sourceClueTitle}
                       </span>
                       {uq.question}
@@ -461,7 +461,7 @@ export function InterrogationView({
                     setAutoSpeak((prev) => !prev);
                   }}
                   aria-pressed={autoSpeak}
-                  className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider cursor-pointer ${
+                  className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider cursor-pointer ${
                     autoSpeak
                       ? 'border-[#2dd4bf]/70 bg-[#2dd4bf]/15 text-[#5eead4]'
                       : 'border-[var(--color-rule)] text-[#64748b] hover:text-[#5eead4]'
@@ -514,12 +514,12 @@ export function InterrogationView({
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">{msg.timestamp}</span>
                     {msg.confrontedEvidenceLabel && msg.sender === 'detective' && (
-                      <span className="border border-[#f5b841]/55 bg-[#f5b841]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#fcd37d]">
+                      <span className="border border-[#f5b841]/55 bg-[#f5b841]/12 px-1.5 py-0.5 font-mono text-[11px] text-[#fcd37d]">
                         CITATION: {msg.confrontedEvidenceLabel.split('—')[0].trim()}
                       </span>
                     )}
                     {msg.pressured && (
-                      <span className="border border-[#e63956]/60 bg-[#e63956]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#f4516c]">
+                      <span className="border border-[#e63956]/60 bg-[#e63956]/12 px-1.5 py-0.5 font-mono text-[11px] text-[#f4516c]">
                         PRESSED
                       </span>
                     )}
@@ -530,7 +530,7 @@ export function InterrogationView({
                         aria-label={
                           speakingMsgId === msg.id ? 'Stop witness voice' : 'Play witness voice'
                         }
-                        className="ml-auto inline-flex items-center gap-1 rounded-sm border border-[var(--color-rule)] bg-[#0a101d] px-2 py-0.5 font-mono text-[10px] text-[#5eead4] hover:border-[#2dd4bf]/60 cursor-pointer"
+                        className="ml-auto inline-flex items-center gap-1 rounded-sm border border-[var(--color-rule)] bg-[#0a101d] px-2 py-0.5 font-mono text-[11px] text-[#5eead4] hover:border-[#2dd4bf]/60 cursor-pointer"
                       >
                         {speakingMsgId === msg.id ? (
                           <>
@@ -617,12 +617,12 @@ export function InterrogationView({
                             : 'border-[var(--color-rule)] bg-[#0a101d] text-[#a3b3c9] hover:border-[#f5b841]/50 hover:text-[#f1f5f9]'
                         }`}
                       >
-                        <span className="shrink-0 font-mono text-[10px] text-[#fcd37d]">
+                        <span className="shrink-0 font-mono text-[11px] text-[#fcd37d]">
                           {ev.catalogCode}
                         </span>
                         <span className="flex-1 truncate">{ev.name}</span>
                         {alreadyShown && (
-                          <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-[#64748b]">
+                          <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#64748b]">
                             Shown
                           </span>
                         )}

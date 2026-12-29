@@ -74,6 +74,9 @@
     color: var(--color-ink);
     color-scheme: dark;
     font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -81,7 +84,9 @@
     min-height: 100vh;
     background-color: var(--color-night);
     color: var(--color-ink);
-    overflow-x: hidden;
+    overflow-x: clip;
+    font-size: 1rem;
+    line-height: 1.5;
     background-image:
       radial-gradient(960px circle at 18% -10%, rgba(45, 212, 191, 0.055), transparent 60%),
       radial-gradient(760px circle at 88% 8%, rgba(245, 184, 65, 0.05), transparent 58%);
@@ -116,6 +121,25 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Balanced fluid heading scale */
+.fluid-hero-title {
+  font-size: clamp(2.85rem, 8.8vw, 6.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+}
+
+.fluid-page-title {
+  font-size: clamp(1.9rem, 3.2vw, 2.85rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.fluid-section-title {
+  font-size: clamp(1.85rem, 3.8vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 
 .vertical-stamp {

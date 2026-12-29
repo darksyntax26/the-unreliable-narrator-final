@@ -61,7 +61,7 @@ export function ClueDrawer({
       <div className="flex h-full w-full max-w-md flex-col border-l archival-rule bg-[#10192b] shadow-2xl">
         <div className="flex items-center justify-between border-b archival-rule px-5 py-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
               Discovery Ledger
             </p>
             <h2 id="clue-drawer-title" className="font-serif text-2xl font-semibold text-[#f1f5f9]">
@@ -81,7 +81,7 @@ export function ClueDrawer({
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {/* Clue Combiner */}
           <div className="border border-[#f5b841]/45 bg-[#17233a] p-4 space-y-3">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
               <Link2 className="h-3 w-3" aria-hidden="true" />
               <span>Combine Two Clues</span>
             </p>
@@ -115,7 +115,7 @@ export function ClueDrawer({
 
           {combinations.length > 0 && (
             <div className="space-y-2">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f5b841]">
                 Verified Connections
               </p>
               {combinations.map((combo) => (
@@ -148,7 +148,7 @@ export function ClueDrawer({
                         : 'border-[#1f2f4c] bg-[#0a101d] opacity-65'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase">
                     <span className={STATE_BADGE[clue.state] ?? 'text-[#64748b]'}>
                       {clue.state}
                     </span>

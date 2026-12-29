@@ -81,7 +81,7 @@ export function AudioControls({ compact = false }: AudioControlsProps) {
 
       {open && (
         <div className="registration-marks absolute right-0 top-11 z-50 w-52 rounded-sm border border-[var(--color-rule-strong)] bg-[#10192b] p-3.5 shadow-2xl">
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#a3b3c9]">
+          <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[#a3b3c9]">
             <label htmlFor="audio-volume-slider">Ambience &amp; SFX</label>
             <span className="tabular-nums text-[#5eead4]">
               {settings.muted ? 'Muted' : `${Math.round(settings.volume * 100)}%`}

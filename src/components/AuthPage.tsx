@@ -320,7 +320,7 @@ export function AuthPage({
           </div>
 
           <div className="relative z-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
               Archival Division · Investigator Credentials
             </p>
             <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#f1f5f9] sm:text-[2.65rem] sm:leading-[1.05]">
@@ -602,7 +602,7 @@ export function AuthPage({
               <button
                 type="submit"
                 disabled={isSubmitting || cooldownSeconds > 0}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#e63956] px-5 py-3 text-xs font-mono uppercase tracking-[0.18em] text-[#f1f5f9] hover:bg-[#f4516c] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#e63956] px-5 py-3 text-xs font-mono uppercase tracking-[0.14em] text-[#f1f5f9] hover:bg-[#f4516c] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -623,7 +623,7 @@ export function AuthPage({
             {/* Divider */}
             <div className="my-6 flex items-center gap-3">
               <div className="h-px flex-1 bg-[#cbd5e1]/12" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748b]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                 Or continue with
               </span>
               <div className="h-px flex-1 bg-[#cbd5e1]/12" />
@@ -667,7 +667,7 @@ export function AuthPage({
                       </span>
                       <span>Continue with Google</span>
                     </span>
-                    <span className="border border-[#f5b841]/35 bg-[#17233a] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f5b841]">
+                    <span className="border border-[#f5b841]/35 bg-[#17233a] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                       Coming Soon
                     </span>
                   </button>

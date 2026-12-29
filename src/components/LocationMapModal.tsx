@@ -46,7 +46,7 @@ export function LocationMapModal({
       <div className="w-full max-w-3xl border archival-rule bg-[#10192b] p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b archival-rule pb-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
               Case {caseNumber} · Site Floor Plan
             </p>
             <h2 id="floorplan-title" className="mt-1 font-serif text-3xl font-semibold text-[#f1f5f9]">
@@ -117,7 +117,7 @@ export function LocationMapModal({
                       : 'border-[#334155] bg-[#0a101d]/92 text-[#64748b]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1 font-mono text-[10px]">
+                <div className="flex items-center justify-between gap-1 font-mono text-[11px]">
                   <span className={active ? 'text-[#fcd37d]' : 'text-[#f5b841]'}>
                     {loc.unlocked ? (
                       <MapPin className="inline h-3 w-3 mr-1" aria-hidden="true" />
@@ -134,12 +134,12 @@ export function LocationMapModal({
                   {loc.shortLabel}
                 </p>
                 {loc.unlocked && count && count.total > 0 && (
-                  <p className="mt-1 font-mono text-[10px] text-[#94a3b8] tabular-nums">
+                  <p className="mt-1 font-mono text-[11px] text-[#94a3b8] tabular-nums">
                     Clues {count.found}/{count.total}
                   </p>
                 )}
                 {!loc.unlocked && loc.unlockHint && (
-                  <p className="mt-1 text-[10px] leading-tight text-[#64748b]">
+                  <p className="mt-1 text-[11px] leading-tight text-[#64748b]">
                     {loc.unlockHint}
                   </p>
                 )}

@@ -308,7 +308,7 @@ export function LandingPage({
                 }`}
               />
               <span
-                className={`font-mono text-[9px] uppercase tracking-[0.14em] ${
+                className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
                   isActive ? 'text-[#fcd37d]' : 'text-[#64748b] opacity-0 group-hover:opacity-100'
                 }`}
               >
@@ -371,7 +371,7 @@ export function LandingPage({
           {/* Archive stamp with sliding redaction bar */}
           <div className="mb-3 inline-flex w-fit items-center gap-3">
             <span className="h-px w-10 bg-[#f5b841]/70" aria-hidden="true" />
-            <span className="relative overflow-hidden font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#fcd37d]">
+            <span className="relative overflow-hidden font-mono text-[11px] sm:text-[11px] uppercase tracking-[0.15em] text-[#fcd37d]">
               Archive Division · 07 Sealed Dossiers
               {!reduced && (
                 <span
@@ -384,26 +384,22 @@ export function LandingPage({
 
           {/* Layered oversized serif wordmark */}
           <div ref={heroTitleRef} className="relative select-none will-change-transform">
-            <p className="font-serif text-xl sm:text-2xl lg:text-3xl italic font-normal text-[#a3b3c9] tracking-wide mb-[-0.35em] pl-1">
+            <p className="font-serif text-lg sm:text-2xl lg:text-[2rem] italic font-normal text-[#a3b3c9] tracking-wide mb-[-0.14em] pl-0.5">
               The Unreliable
             </p>
-            <h1
-              className="font-serif font-semibold uppercase tracking-[-0.03em] text-[#f1f5f9] leading-[0.86]"
-              style={{ fontSize: 'clamp(3.2rem, 11vw, 8.6rem)' }}
-            >
+            <h1 className="fluid-hero-title font-serif font-semibold uppercase text-[#f1f5f9]">
               Narrator
             </h1>
           </div>
 
-          {/* Subtle foreground arch shadow band for 2.5D depth */}
+          {/* Subtle registration rule below wordmark (never obscures letterforms) */}
           <div
             ref={heroMidRef}
             aria-hidden="true"
-            className="pointer-events-none mt-[-0.5rem] sm:mt-[-0.9rem] h-5 sm:h-7 w-full max-w-4xl will-change-transform opacity-65"
+            className="pointer-events-none mt-3 h-px w-full max-w-4xl will-change-transform"
             style={{
               background:
-                'linear-gradient(90deg, rgba(6,10,18,0.45) 0%, rgba(10,16,29,0.14) 55%, transparent 100%)',
-              borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
+                'linear-gradient(90deg, rgba(245,184,65,0.5) 0%, rgba(148,163,184,0.22) 50%, transparent 100%)',
             }}
           />
 
@@ -437,7 +433,7 @@ export function LandingPage({
                   audioEngine.playSfx('click');
                   onOpenCampaign();
                 }}
-                className="border-b border-[#f5b841]/55 pb-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#fcd37d] hover:border-[#fcd37d] hover:text-[#f1f5f9] cursor-pointer"
+                className="border-b border-[#f5b841]/55 pb-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#fcd37d] hover:border-[#fcd37d] hover:text-[#f1f5f9] cursor-pointer"
               >
                 Enter Headquarters
               </button>
@@ -448,7 +444,7 @@ export function LandingPage({
         {/* Quiet bottom metadata strip (real runtime info only) */}
         <div className="relative z-10 border-t border-[var(--color-rule)] bg-[#060a12]/78">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-10">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#a3b3c9]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#a3b3c9]">
               <span className="tabular-nums">6 Statements</span>
               <span className="text-[#f4516c] tabular-nums">3 Lies</span>
               <span className="text-[#fcd37d] tabular-nums">60-Pt Ledger</span>
@@ -463,14 +459,14 @@ export function LandingPage({
                     audioEngine.playSfx('click');
                     onWatchIntro();
                   }}
-                  className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a3b3c9] hover:text-[#5eead4] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#a3b3c9] hover:text-[#5eead4] cursor-pointer"
                 >
                   <Film className="h-3 w-3" aria-hidden="true" />
                   <span>Watch Intro</span>
                 </button>
               )}
               <span
-                className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] ${
+                className={`inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] ${
                   aiConfigured === true
                     ? 'text-[#5eead4]'
                     : aiConfigured === false
@@ -510,14 +506,14 @@ export function LandingPage({
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
                 Chapter II · Core Rule
               </p>
-              <h2 className="mt-1 font-serif text-4xl sm:text-5xl font-semibold tracking-[-0.02em] text-[#f1f5f9]">
+              <h2 className="fluid-section-title mt-1 font-serif font-semibold text-[#f1f5f9]">
                 The File That <em className="italic text-[#f4516c]">Lies</em>
               </h2>
             </div>
-            <span className="rubber-stamp inline-flex w-fit -rotate-1 items-center gap-1.5 px-3 py-1 text-[10px] text-[#f5b841] border-[#f5b841]/70">
+            <span className="rubber-stamp inline-flex w-fit -rotate-1 items-center gap-1.5 px-3 py-1 text-[11px] text-[#f5b841] border-[#f5b841]/70">
               <ShieldAlert className="h-3 w-3" aria-hidden="true" />
               Demonstration File — Not Case Evidence
             </span>
@@ -525,7 +521,7 @@ export function LandingPage({
 
           {/* Physical slate dossier sheet with punched left rail */}
           <div className="registration-marks punched-rail relative border border-[var(--color-rule-strong)] bg-[#10192b] pl-8 pr-5 py-6 sm:pl-12 sm:pr-8 sm:py-8 shadow-2xl">
-            <div className="mb-5 flex items-center justify-between border-b border-[var(--color-rule)] pb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748b]">
+            <div className="mb-5 flex items-center justify-between border-b border-[var(--color-rule)] pb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
               <span>Specimen Exhibit · Harbor Notice</span>
               <span className="tabular-nums text-[#f4516c]">3 Random Strikes Per Visit</span>
             </div>
@@ -555,11 +551,11 @@ export function LandingPage({
                       </p>
                     </div>
                     {isRedactedDemo ? (
-                      <span className="demo-redact-tag shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-[#f4516c]">
+                      <span className="demo-redact-tag shrink-0 font-mono text-[11px] uppercase tracking-[0.15em] text-[#f4516c]">
                         [REDACTED]
                       </span>
                     ) : (
-                      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-[#2dd4bf]/70">
+                      <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.15em] text-[#2dd4bf]/70">
                         Uncontested
                       </span>
                     )}
@@ -586,10 +582,10 @@ export function LandingPage({
         <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <div className="mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#2dd4bf]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#2dd4bf]">
                 Chapter III · Protocol
               </p>
-              <h2 className="mt-1 font-serif text-4xl sm:text-5xl font-semibold tracking-[-0.02em] text-[#f1f5f9]">
+              <h2 className="fluid-section-title mt-1 font-serif font-semibold text-[#f1f5f9]">
                 The Method
               </h2>
             </div>
@@ -692,10 +688,10 @@ export function LandingPage({
         <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
                 Chapter IV · Campaign Reel
               </p>
-              <h2 className="mt-1 font-serif text-4xl sm:text-5xl font-semibold tracking-[-0.02em] text-[#f1f5f9]">
+              <h2 className="fluid-section-title mt-1 font-serif font-semibold text-[#f1f5f9]">
                 The Seven Dossiers
               </h2>
             </div>
@@ -737,10 +733,10 @@ export function LandingPage({
                         audioEngine.playSfx('click');
                         onOpenCampaign();
                       }}
-                      className="group relative flex w-[212px] shrink-0 flex-col overflow-hidden border bg-[#10192b] text-left cursor-pointer hover:border-[#f5b841]/70"
+                      className="group relative flex w-[232px] sm:w-[252px] shrink-0 flex-col overflow-hidden border bg-[#10192b] text-left cursor-pointer hover:border-[#f5b841]/70"
                       style={{ borderColor: item.unlocked ? `${accent}55` : 'var(--color-rule)' }}
                     >
-                      <div className="relative h-32 w-full overflow-hidden bg-[#060a12]">
+                      <div className="relative h-36 w-full overflow-hidden bg-[#060a12]">
                         <SafeImage
                           src={item.coverImage}
                           alt={item.unlocked ? `Cover for Case ${item.num}: ${item.title}` : `Sealed Case ${item.num}`}
@@ -751,7 +747,7 @@ export function LandingPage({
                           }`}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#10192b] via-transparent to-transparent" />
-                        <span className="vertical-stamp absolute right-2 top-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#a3b3c9] tabular-nums">
+                        <span className="vertical-stamp absolute right-2 top-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#a3b3c9] tabular-nums">
                           {item.num}
                         </span>
                         {!item.unlocked ? (
@@ -761,7 +757,7 @@ export function LandingPage({
                             </span>
                           </div>
                         ) : item.completed ? (
-                          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-sm border border-[#2dd4bf]/60 bg-[#060a12]/85 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#5eead4]">
+                          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-sm border border-[#2dd4bf]/60 bg-[#060a12]/85 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5eead4]">
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                             {item.bestScore}/60
                           </span>
@@ -770,7 +766,7 @@ export function LandingPage({
 
                       <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
                         <div>
-                          <div className="flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748b]">
+                          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
                             <span style={{ color: accent }}>LVL {String(item.level).padStart(2, '0')}</span>
                             <span>{item.difficulty}</span>
                           </div>
@@ -778,7 +774,7 @@ export function LandingPage({
                             {item.title}
                           </h3>
                         </div>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#a3b3c9]">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#a3b3c9]">
                           {item.unlocked ? 'Open in Headquarters →' : item.unlockRequirement}
                         </p>
                       </div>
@@ -810,10 +806,10 @@ export function LandingPage({
             {/* Punched accounting sheet */}
             <div className="registration-marks punched-rail border border-[var(--color-rule-strong)] bg-[#10192b] pl-8 pr-5 py-6 sm:pl-12 sm:pr-8 sm:py-8">
               <div className="flex items-center justify-between border-b border-[var(--color-rule)] pb-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#f5b841]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
                   Chapter V · Deterministic Scoring
                 </p>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748b] tabular-nums">
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b] tabular-nums">
                   Max 60 Pts
                 </span>
               </div>
@@ -822,7 +818,7 @@ export function LandingPage({
                 {LEDGER_ROWS.map((row) => (
                   <div key={row.code} className="flex items-center justify-between gap-4 py-3.5">
                     <div className="flex items-center gap-3.5">
-                      <span className="font-mono text-[10px] tracking-[0.16em] text-[#64748b] tabular-nums">
+                      <span className="font-mono text-[11px] tracking-[0.16em] text-[#64748b] tabular-nums">
                         {row.code}
                       </span>
                       <span className="text-sm text-[#f1f5f9]">{row.rule}</span>
@@ -842,10 +838,10 @@ export function LandingPage({
 
             {/* Repeat Entry CTA */}
             <div className="flex flex-col gap-5 lg:pt-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#2dd4bf]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#2dd4bf]">
                 Ready to Begin
               </p>
-              <h2 className="font-serif text-4xl sm:text-5xl font-semibold leading-[1.02] text-[#f1f5f9]">
+              <h2 className="fluid-section-title font-serif font-semibold leading-[1.04] text-[#f1f5f9]">
                 Seven files wait on the desk.
               </h2>
               <p className="text-sm leading-relaxed text-[#a3b3c9]">
@@ -872,7 +868,7 @@ export function LandingPage({
                     audioEngine.playSfx('click');
                     onOpenCampaign();
                   }}
-                  className="border-b border-[#2dd4bf]/50 pb-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#5eead4] hover:border-[#5eead4] cursor-pointer"
+                  className="border-b border-[#2dd4bf]/50 pb-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5eead4] hover:border-[#5eead4] cursor-pointer"
                 >
                   Browse Headquarters
                 </button>
@@ -886,7 +882,7 @@ export function LandingPage({
       <footer className="border-t border-[var(--color-rule)] bg-[#060a12] py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
           <p className="font-serif text-base text-[#a3b3c9]">The Unreliable Narrator</p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748b]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
             Archive Division · Server-Verified Deductions · 7 Playable Cases
           </p>
         </div>

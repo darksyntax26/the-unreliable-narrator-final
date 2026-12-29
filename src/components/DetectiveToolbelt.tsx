@@ -71,7 +71,7 @@ export function DetectiveToolbelt({
       role="toolbar"
       aria-label="Detective tools"
     >
-      <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748b]">
+      <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
         Tools
       </span>
 
@@ -98,7 +98,7 @@ export function DetectiveToolbelt({
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{meta.short}</span>
-            <span className="hidden sm:inline font-mono text-[9px] opacity-60">{idx + 1}</span>
+            <span className="hidden sm:inline font-mono text-[11px] opacity-60">{idx + 1}</span>
           </button>
         );
       })}

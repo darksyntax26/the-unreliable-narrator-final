@@ -191,7 +191,7 @@ export function ArchiveForgeView({
       <div className="mt-6 border border-[var(--color-rule)] bg-[#10192b] p-5">
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-5 text-xs">
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
               Archive Coverage
             </dt>
             <dd className="mt-1 font-mono text-2xl text-[#5eead4] tabular-nums">
@@ -199,7 +199,7 @@ export function ArchiveForgeView({
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
               Exhibits Logged
             </dt>
             <dd className="mt-1 font-mono text-2xl text-[#fcd37d] tabular-nums">
@@ -207,7 +207,7 @@ export function ArchiveForgeView({
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
               Clues Uncovered
             </dt>
             <dd className="mt-1 font-mono text-2xl text-[#f1f5f9] tabular-nums">
@@ -215,7 +215,7 @@ export function ArchiveForgeView({
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
               Deductions Linked
             </dt>
             <dd className="mt-1 font-mono text-2xl text-[#f1f5f9] tabular-nums">
@@ -223,7 +223,7 @@ export function ArchiveForgeView({
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
               Witness Turns
             </dt>
             <dd className="mt-1 font-mono text-2xl text-[#f1f5f9] tabular-nums">
@@ -282,7 +282,7 @@ export function ArchiveForgeView({
               <section className="lg:col-span-7 space-y-5">
                 {intelligence && (
                   <div className="border-l-2 border-[#2dd4bf] bg-[#10192b] border border-[var(--color-rule)] p-5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#2dd4bf]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#2dd4bf]">
                       Recommended Investigative Lead
                     </p>
                     <p className="mt-2 font-serif text-xl text-[#f1f5f9]">
@@ -293,7 +293,7 @@ export function ArchiveForgeView({
 
                 {intelligence && intelligence.readyCombinations.length > 0 && (
                   <div className="border border-[#f5b841]/50 bg-[#f5b841]/8 p-5 space-y-3">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#fcd37d]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#fcd37d]">
                       Ready Clue Combinations ({intelligence.readyCombinations.length})
                     </p>
                     {intelligence.readyCombinations.map((combo) => (
@@ -305,7 +305,7 @@ export function ArchiveForgeView({
                           <p className="font-medium text-[#f1f5f9]">
                             {combo.clueTitles[0]} + {combo.clueTitles[1]}
                           </p>
-                          <p className="mt-0.5 font-mono text-[10px] text-[#5eead4]">
+                          <p className="mt-0.5 font-mono text-[11px] text-[#5eead4]">
                             Links toward {combo.linkedStatementIds.join(', ')}
                           </p>
                         </div>
@@ -324,7 +324,7 @@ export function ArchiveForgeView({
                 )}
 
                 <div className="border border-[var(--color-rule)] bg-[#10192b] p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                     Active Convergence &amp; Gap Signals
                   </p>
                   {intelligence && intelligence.contradictionSignals.length > 0 ? (
@@ -381,7 +381,7 @@ export function ArchiveForgeView({
 
               <aside className="lg:col-span-5 space-y-5">
                 <div className="border border-[var(--color-rule)] bg-[#10192b] p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f4516c]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f4516c]">
                     Flagged Suspicions ({flaggedLieIds.length}/3)
                   </p>
                   {flaggedLieIds.length > 0 ? (
@@ -415,7 +415,7 @@ export function ArchiveForgeView({
 
                 {revealedHints.length > 0 && (
                   <div className="border border-[var(--color-rule)] bg-[#10192b] p-5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                       Narrator Nudges Logged ({revealedHints.length})
                     </p>
                     <ul className="mt-2.5 space-y-2 text-xs text-[#fef3c7]">
@@ -501,7 +501,7 @@ export function ArchiveForgeView({
                         key={clue.id}
                         className="border border-[var(--color-rule)] bg-[#10192b] p-4"
                       >
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#f5b841]">
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[#f5b841]">
                           {clue.category} · {clue.state} · {clue.linkedStatementIds.join(', ')}
                         </p>
                         <h3 className="mt-1 font-serif text-xl text-[#f1f5f9]">{clue.title}</h3>
@@ -529,7 +529,7 @@ export function ArchiveForgeView({
                         key={combo.id}
                         className="border border-[#2dd4bf]/55 bg-[#2dd4bf]/8 p-4"
                       >
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#5eead4]">
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[#5eead4]">
                           Verified Link · {combo.linkedStatementIds.join(', ')}
                         </p>
                         <h3 className="mt-1 font-serif text-xl text-[#f1f5f9]">
@@ -611,7 +611,7 @@ export function ArchiveForgeView({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs text-[#f5b841]">{stmt.id}</span>
                         <span
-                          className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${READINESS_BADGE[readiness]}`}
+                          className={`rounded-sm border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider ${READINESS_BADGE[readiness]}`}
                         >
                           {readiness}
                         </span>
@@ -625,7 +625,7 @@ export function ArchiveForgeView({
                         (info.discoveredExhibitCodes.length > 0 ||
                           info.revealedClueTitles.length > 0 ||
                           info.questionedWitnessNames.length > 0) && (
-                          <div className="flex flex-wrap gap-2 pt-1 font-mono text-[10px]">
+                          <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px]">
                             {info.discoveredExhibitCodes.map((code) => (
                               <span
                                 key={code}

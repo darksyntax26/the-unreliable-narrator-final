@@ -202,7 +202,7 @@ export function CaseIntroPage({
 
         <div className="flex items-center gap-2">
           <span
-            className="hidden md:inline border archival-rule bg-[#060a12]/75 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em]"
+            className="hidden md:inline border archival-rule bg-[#060a12]/75 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em]"
             style={{ color: cinematic.accentColor }}
           >
             {cinematic.soundscapeLabel}
@@ -244,7 +244,7 @@ export function CaseIntroPage({
         {step < 3 ? (
           <div key={activeBeat.id} className="mx-auto max-w-3xl text-center animate-fade-in">
             <p
-              className="relative inline-block overflow-hidden font-mono text-[11px] uppercase tracking-[0.24em]"
+              className="relative inline-block overflow-hidden font-mono text-[11px] uppercase tracking-[0.15em]"
               style={{ color: cinematic.accentColor }}
             >
               LEVEL 0{caseInfo.levelNumber} · CASE {caseInfo.caseNumber} · {activeBeat.kicker}
@@ -289,7 +289,7 @@ export function CaseIntroPage({
             {/* Left: Title, Location, Tagline, Visual Hints */}
             <div className="lg:col-span-7 space-y-3.5">
               <p
-                className="font-mono text-xs uppercase tracking-[0.2em] tabular-nums"
+                className="font-mono text-xs uppercase tracking-[0.15em] tabular-nums"
                 style={{ color: cinematic.accentColor }}
               >
                 LEVEL 0{caseInfo.levelNumber} · {caseInfo.difficulty.toUpperCase()} · CASE {caseInfo.caseNumber} · {caseInfo.date}
@@ -304,7 +304,7 @@ export function CaseIntroPage({
 
               {/* Spoiler-Free Visual Hints */}
               <div className="pt-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748b]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                   Watch Closely For
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -324,7 +324,7 @@ export function CaseIntroPage({
             <aside className="lg:col-span-5 space-y-3.5">
               <div className="registration-marks border border-[var(--color-rule-strong)] bg-[#10192b]/95 p-5">
                 <p
-                  className="font-mono text-[10px] uppercase tracking-[0.18em]"
+                  className="font-mono text-[11px] uppercase tracking-[0.14em]"
                   style={{ color: cinematic.accentColor }}
                 >
                   {cinematic.subjectRoleLabel}
@@ -373,7 +373,7 @@ export function CaseIntroPage({
             style={{ width: `${progressPct}%`, backgroundColor: cinematic.accentColor }}
           />
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#a3b3c9]">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#a3b3c9]">
           <div className="flex items-center gap-3">
             {['01 Establishing', '02 Interior', '03 Clues', '04 Dossier'].map((lbl, idx) => (
               <button

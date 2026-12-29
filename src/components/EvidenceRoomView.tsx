@@ -145,7 +145,7 @@ export function EvidenceRoomView({
                       : 'border-[var(--color-rule)] border-l-transparent bg-[#0a101d] hover:bg-[#10192b]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums">
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums">
                   <span className="text-[#f5b841]">{item.catalogCode}</span>
                   {inspected ? (
                     <span className="inline-flex items-center gap-1 text-[#5eead4]">
@@ -187,7 +187,7 @@ export function EvidenceRoomView({
                 audioEngine.playSfx('click');
                 setZoomed((z) => !z);
               }}
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-sm border border-[var(--color-rule-strong)] bg-[#060a12]/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#5eead4] hover:border-[#2dd4bf] cursor-pointer"
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-sm border border-[var(--color-rule-strong)] bg-[#060a12]/90 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#5eead4] hover:border-[#2dd4bf] cursor-pointer"
             >
               {zoomed ? (
                 <>
@@ -205,7 +205,7 @@ export function EvidenceRoomView({
 
           <div className="punched-rail pl-8 pr-5 py-6 sm:pl-11 sm:pr-7 space-y-5">
             <div className="border-b border-[var(--color-rule)] pb-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f5b841] tabular-nums">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f5b841] tabular-nums">
                 {activeItem.catalogCode} · {activeItem.category} · Logged {activeItem.collectedAt}
               </p>
               <h2 className="mt-1 font-serif text-3xl font-semibold text-[#f1f5f9]">
@@ -220,7 +220,7 @@ export function EvidenceRoomView({
             </div>
 
             <div className="border-l-2 border-[#f5b841] bg-[#f5b841]/10 p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f5b841]">
                 Investigative Observation
               </p>
               <p className="mt-1 font-serif text-lg italic text-[#f1f5f9]">
@@ -231,7 +231,7 @@ export function EvidenceRoomView({
             <dl className="grid gap-4 border-t border-[var(--color-rule)] pt-4 sm:grid-cols-2 text-sm">
               {activeItem.details.map((row) => (
                 <div key={row.label}>
-                  <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                     {row.label}
                   </dt>
                   <dd className="mt-0.5 font-mono text-xs text-[#f1f5f9] tabular-nums">
@@ -242,7 +242,7 @@ export function EvidenceRoomView({
             </dl>
 
             <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--color-rule)] pt-4 text-xs">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                 Confront in interrogation:
               </span>
               {activeItem.relatedWitnessIds.map((wId) => (

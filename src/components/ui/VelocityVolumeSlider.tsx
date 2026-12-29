@@ -145,7 +145,7 @@ export function VelocityVolumeSlider({
           <div
             ref={bubbleRef}
             style={{ transformOrigin: 'bottom center' }}
-            className={`absolute bottom-5 left-1/2 -translate-x-1/2 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums shadow-lg transition-opacity duration-150 will-change-transform ${bubbleColor} ${
+            className={`absolute bottom-5 left-1/2 -translate-x-1/2 rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums shadow-lg transition-opacity duration-150 will-change-transform ${bubbleColor} ${
               showBubble ? 'opacity-100' : 'opacity-0'
             }`}
             aria-hidden="true"

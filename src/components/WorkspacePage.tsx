@@ -127,12 +127,12 @@ export function WorkspacePage({
       <div className="flex flex-col gap-4 border-b border-[var(--color-rule)] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p
-            className="font-mono text-[11px] uppercase tracking-[0.18em] tabular-nums"
+            className="font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums"
             style={{ color: moodAccent }}
           >
             Level 0{caseInfo.levelNumber} · {caseInfo.difficulty} · Case {caseInfo.caseNumber}
           </p>
-          <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-semibold text-[#f1f5f9]">
+          <h1 className="fluid-page-title mt-1 font-serif font-semibold text-[#f1f5f9]">
             {caseInfo.caseTitle}
           </h1>
           <p className="mt-1 text-sm text-[#a3b3c9]">{caseInfo.location}</p>
@@ -140,7 +140,7 @@ export function WorkspacePage({
 
         <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4 text-sm">
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Flagged Lies
             </dt>
             <dd className="mt-0.5 font-mono text-lg text-[#f4516c] tabular-nums">
@@ -148,7 +148,7 @@ export function WorkspacePage({
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Exhibits Inspected
             </dt>
             <dd className="mt-0.5 font-mono text-lg text-[#fcd37d] tabular-nums">
@@ -156,7 +156,7 @@ export function WorkspacePage({
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Witnesses Asked
             </dt>
             <dd className="mt-0.5 font-mono text-lg text-[#5eead4] tabular-nums">
@@ -164,7 +164,7 @@ export function WorkspacePage({
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748b]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Score Status
             </dt>
             <dd className="mt-0.5 font-mono text-lg text-[#f1f5f9] tabular-nums">
@@ -199,7 +199,7 @@ export function WorkspacePage({
           </div>
           <div className="relative z-10 flex w-full flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#2dd4bf]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#2dd4bf]">
                 Interactive Crime Scene ·{' '}
                 {
                   caseInfo.crimeScene.hotspots.filter(
@@ -306,7 +306,7 @@ export function WorkspacePage({
       {/* Revealed Directional Hints */}
       {revealedHints.length > 0 && (
         <section className="mt-5 border border-[#f5b841]/45 bg-[#f5b841]/8 p-4 sm:p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
             Revealed Directional Hints ({revealedHints.length} / 3)
           </p>
           <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#fef3c7]">
@@ -318,7 +318,7 @@ export function WorkspacePage({
                     <span className="mr-1.5 font-mono text-[#f1f5f9]">[{h.statementId}]</span>
                   )}
                   {h.stage && (
-                    <span className="mr-1.5 rounded-sm border border-[#f5b841]/40 bg-[#0a101d] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#fcd37d]">
+                    <span className="mr-1.5 rounded-sm border border-[#f5b841]/40 bg-[#0a101d] px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#fcd37d]">
                       {h.stage}
                     </span>
                   )}
@@ -385,13 +385,13 @@ export function WorkspacePage({
                               stampRefs.current[stmt.id] = el;
                             }}
                             style={{ transform: 'rotate(-4deg)' }}
-                            className="rubber-stamp inline-block border-[#f4516c] bg-[#e63956]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#f4516c] will-change-transform"
+                            className="rubber-stamp inline-block border-[#f4516c] bg-[#e63956]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#f4516c] will-change-transform"
                           >
                             Suspected
                           </span>
                         )}
                       </div>
-                      <p className="mt-2.5 text-[15px] leading-[1.68] text-[#f1f5f9]">
+                      <p className="mt-2.5 text-[15px] sm:text-base leading-[1.68] text-[#f1f5f9]">
                         {stmt.text}
                       </p>
                     </div>
@@ -449,7 +449,7 @@ export function WorkspacePage({
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#17233a] cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#f5b841] tabular-nums">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841] tabular-nums">
                         {item.catalogCode} · {item.category}
                       </p>
                       <p className="mt-0.5 text-sm font-medium text-[#f1f5f9] truncate">
@@ -459,12 +459,12 @@ export function WorkspacePage({
                     </div>
                     <div className="shrink-0 flex items-center gap-2 text-xs">
                       {inspected ? (
-                        <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5eead4]">
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#5eead4]">
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Reviewed</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#fcd37d]">
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#fcd37d]">
                           <Search className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Inspect</span>
                         </span>
@@ -481,7 +481,7 @@ export function WorkspacePage({
         <aside className="lg:col-span-4 space-y-5">
           {/* Accusation Readiness */}
           <div className="registration-marks border border-[#e63956]/45 bg-[#10192b] p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f4516c]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f4516c]">
               {score ? 'Verdict Recorded' : 'Accusation Panel'}
             </p>
             <h2 className="mt-1.5 font-serif text-2xl font-semibold text-[#f1f5f9]">
@@ -510,7 +510,7 @@ export function WorkspacePage({
           <div className="border border-[var(--color-rule)] bg-[#10192b] p-5">
             <div className="flex items-center justify-between border-b border-[var(--color-rule)] pb-3">
               <h2 className="font-serif text-xl font-semibold text-[#f1f5f9]">Witnesses</h2>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#64748b]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#64748b]">
                 Interrogate
               </span>
             </div>
@@ -537,7 +537,7 @@ export function WorkspacePage({
                       <p className="text-sm font-medium text-[#f1f5f9] truncate">{witness.name}</p>
                       <p className="text-xs text-[#a3b3c9] truncate">{witness.role}</p>
                       <p
-                        className={`mt-0.5 font-mono text-[10px] tabular-nums ${
+                        className={`mt-0.5 font-mono text-[11px] tabular-nums ${
                           askedCount > 0 ? 'text-[#5eead4]' : 'text-[#f5b841]'
                         }`}
                       >
@@ -562,7 +562,7 @@ export function WorkspacePage({
               >
                 Investigation Notes
               </label>
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                 Local Draft
               </span>
             </div>
@@ -578,7 +578,7 @@ export function WorkspacePage({
 
           {/* Brief Case Reminder */}
           <div className="border border-[var(--color-rule)] bg-[#10192b] p-5 text-xs leading-relaxed text-[#a3b3c9]">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
               Case File Summary
             </p>
             <p className="mt-2">

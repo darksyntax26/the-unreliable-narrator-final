@@ -400,7 +400,7 @@ export function CrimeSceneView({
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Workspace</span>
           </button>
-          <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+          <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
             Case {caseNumber} · {activeLocation.shortLabel}
           </p>
           <h1 className="mt-0.5 font-serif text-3xl sm:text-4xl font-semibold text-[#f1f5f9]">
@@ -474,7 +474,7 @@ export function CrimeSceneView({
                 {!loc.unlocked && <Lock className="h-3 w-3 text-[#f5b841]" aria-hidden="true" />}
                 <span>{loc.shortLabel}</span>
                 {loc.unlocked && c && c.total > 0 && (
-                  <span className="font-mono text-[10px] text-[#f5b841] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#f5b841] tabular-nums">
                     {c.found}/{c.total}
                   </span>
                 )}
@@ -580,12 +580,12 @@ export function CrimeSceneView({
                     {inspected && !isSelected ? (
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
-                      <span className="font-mono text-[10px] font-semibold tabular-nums">
+                      <span className="font-mono text-[11px] font-semibold tabular-nums">
                         {idx + 1}
                       </span>
                     )}
                     {!activeHotspot && (
-                      <span className="pointer-events-none absolute bottom-10 left-1/2 hidden -translate-x-1/2 whitespace-nowrap border border-[#f5b841]/45 bg-[#060a12]/92 px-2.5 py-1 font-mono text-[10px] text-[#f1f5f9] group-hover:block">
+                      <span className="pointer-events-none absolute bottom-10 left-1/2 hidden -translate-x-1/2 whitespace-nowrap border border-[#f5b841]/45 bg-[#060a12]/92 px-2.5 py-1 font-mono text-[11px] text-[#f1f5f9] group-hover:block">
                         {hs.label}
                       </span>
                     )}
@@ -615,7 +615,7 @@ export function CrimeSceneView({
             )}
 
             {!activeHotspot && (
-              <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] border archival-rule bg-[#060a12]/84 px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#fcd37d]">
+              <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] border archival-rule bg-[#060a12]/84 px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#fcd37d]">
                 {activeTool ? (
                   <>
                     <span className="sm:hidden">{TOOL_META[activeTool].short} active</span>
@@ -653,12 +653,12 @@ export function CrimeSceneView({
                         : 'archival-rule bg-[#10192b] text-[#a3b3c9] hover:border-[#f5b841]/45 hover:text-[#f1f5f9]'
                   }`}
                 >
-                  <span className="font-mono text-[10px] text-[#f5b841] tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] text-[#f5b841] tabular-nums shrink-0">
                     0{idx + 1}
                   </span>
                   <span className="flex-1">{hs.label}</span>
                   {needsTool && !inspected && (
-                    <span className="font-mono text-[9px] uppercase text-[#94a3b8] shrink-0">
+                    <span className="font-mono text-[11px] uppercase text-[#94a3b8] shrink-0">
                       {needsTool}
                     </span>
                   )}
@@ -697,7 +697,7 @@ export function CrimeSceneView({
         <aside className="lg:col-span-4 border archival-rule bg-[#10192b] p-5 sm:p-6">
           {!activeHotspot ? (
             <div className="space-y-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                 Room Brief
               </p>
               <h2 className="font-serif text-2xl font-medium text-[#f1f5f9]">
@@ -723,7 +723,7 @@ export function CrimeSceneView({
             <div className="space-y-4 animate-fade-in">
               <div className="flex items-start justify-between gap-2 border-b archival-rule pb-3">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f5b841]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f5b841]">
                     Object 0{activeIndex + 1} · {activeHotspot.inspectMode}
                   </p>
                   <h2 className="mt-1 font-serif text-2xl font-semibold text-[#f1f5f9]">
@@ -772,7 +772,7 @@ export function CrimeSceneView({
                         );
                         setActiveTool(activeHotspot.requiredTool!);
                       }}
-                      className="font-mono text-[10px] uppercase text-[#f5b841] underline cursor-pointer"
+                      className="font-mono text-[11px] uppercase text-[#f5b841] underline cursor-pointer"
                     >
                       Equip
                     </button>
@@ -799,7 +799,7 @@ export function CrimeSceneView({
                 </button>
               ) : (
                 <div className="border border-[#f5b841]/50 bg-[#17233a] p-4 space-y-1.5 animate-fade-in">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f5b841]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f5b841]">
                     Finding Logged {linkedClue ? `· ${linkedClue.state.toUpperCase()}` : ''}
                   </p>
                   <p className="text-sm leading-relaxed text-[#f1f5f9]">
@@ -831,7 +831,7 @@ export function CrimeSceneView({
                 {activeHotspot.linkedStatementIds.map((stId) => (
                   <span
                     key={stId}
-                    className="border archival-rule bg-[#17233a] px-2 py-0.5 font-mono text-[10px] text-[#fcd37d]"
+                    className="border archival-rule bg-[#17233a] px-2 py-0.5 font-mono text-[11px] text-[#fcd37d]"
                   >
                     Compare {stId}
                   </span>

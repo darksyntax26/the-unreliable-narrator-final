@@ -128,10 +128,10 @@ export function AccusationView({
           >
             Sealed
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#f5b841]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
             Accusation Locked &amp; Scored
           </p>
-          <h1 className="mt-2 font-serif text-5xl sm:text-6xl font-semibold text-[#f1f5f9] tabular-nums">
+          <h1 className="mt-2 font-serif text-[clamp(2.5rem,5vw,3.75rem)] font-semibold text-[#f1f5f9] tabular-nums">
             {score.totalScore}{' '}
             <span className="text-2xl text-[#64748b]">/ {score.maxPossibleScore}</span>
           </h1>
@@ -142,7 +142,7 @@ export function AccusationView({
 
           <dl className="mx-auto mt-8 grid max-w-lg grid-cols-3 gap-4 border-y border-[var(--color-rule)] py-5 text-sm">
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                 Lies Caught
               </dt>
               <dd className="mt-1 font-mono text-xl text-[#f4516c] tabular-nums">
@@ -150,7 +150,7 @@ export function AccusationView({
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                 Truths Kept
               </dt>
               <dd className="mt-1 font-mono text-xl text-[#5eead4] tabular-nums">
@@ -158,7 +158,7 @@ export function AccusationView({
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                 Proof Bonuses
               </dt>
               <dd className="mt-1 font-mono text-xl text-[#fcd37d] tabular-nums">
@@ -208,7 +208,7 @@ export function AccusationView({
         </button>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#f1f5f9]">
+            <h1 className="fluid-page-title font-serif font-semibold text-[#f1f5f9]">
               Formal Accusation
             </h1>
             <p className="mt-1 text-sm text-[#a3b3c9]">
@@ -242,7 +242,7 @@ export function AccusationView({
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f4516c] tabular-nums">
+                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f4516c] tabular-nums">
                   LIE 0{slotIdx + 1}
                 </span>
                 {dockedStmt && !reviewStep && (
@@ -264,7 +264,7 @@ export function AccusationView({
                     {dockedStmt.text}
                   </p>
                   <p
-                    className={`font-mono text-[10px] ${
+                    className={`font-mono text-[11px] ${
                       dockedEv ? 'text-[#fcd37d]' : 'text-[#64748b]'
                     }`}
                   >
@@ -272,7 +272,7 @@ export function AccusationView({
                   </p>
                 </div>
               ) : (
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+                <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                   Empty Slot
                 </p>
               )}
@@ -306,7 +306,7 @@ export function AccusationView({
                           <span className="ml-2 text-[#f4516c]">· Docked as Lie</span>
                         )}
                       </p>
-                      <p className="mt-1.5 text-[15px] leading-relaxed text-[#f1f5f9]">
+                      <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#f1f5f9]">
                         {stmt.text}
                       </p>
                     </div>

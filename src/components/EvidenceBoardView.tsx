@@ -300,7 +300,7 @@ export function EvidenceBoardView({
             <button
               type="button"
               onClick={onOpenArchive}
-              className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#fcd37d] underline cursor-pointer"
+              className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#fcd37d] underline cursor-pointer"
             >
               {intelligence.readyCombinations.length} clue pair ready
             </button>
@@ -364,7 +364,7 @@ export function EvidenceBoardView({
         <div className="relative z-10 grid gap-8 md:grid-cols-12 items-start">
           {/* Left: Statements */}
           <div className="md:col-span-6 space-y-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
               Narrator Statements (Pin &amp; Rate Theory)
             </p>
             {statements.map((stmt) => {
@@ -404,7 +404,7 @@ export function EvidenceBoardView({
                       <button
                         type="button"
                         onClick={() => onToggleFlag(stmt.id)}
-                        className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[10px] font-medium cursor-pointer ${
+                        className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[11px] font-medium cursor-pointer ${
                           isFlagged
                             ? 'bg-[#e63956] text-[#f1f5f9]'
                             : 'border border-[var(--color-rule)] text-[#a3b3c9] hover:text-[#f4516c]'
@@ -416,7 +416,7 @@ export function EvidenceBoardView({
                       <button
                         type="button"
                         onClick={() => setSelectedStmtId(isSelected ? null : stmt.id)}
-                        className="inline-flex items-center gap-1 rounded-sm border border-[#2dd4bf]/50 bg-[#0a101d] px-2 py-0.5 text-[10px] text-[#5eead4] hover:bg-[#2dd4bf]/15 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-sm border border-[#2dd4bf]/50 bg-[#0a101d] px-2 py-0.5 text-[11px] text-[#5eead4] hover:bg-[#2dd4bf]/15 cursor-pointer"
                       >
                         <Link2 className="h-2.5 w-2.5" aria-hidden="true" />
                         <span>{isSelected ? 'Picking…' : 'Pin'}</span>
@@ -433,12 +433,12 @@ export function EvidenceBoardView({
                           {linkedEv.name}
                         </span>
                         {overlapsTimeline && (
-                          <span className="border border-[#2dd4bf]/40 bg-[#2dd4bf]/10 px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#5eead4]">
+                          <span className="border border-[#2dd4bf]/40 bg-[#2dd4bf]/10 px-1.5 py-0.5 font-mono text-[11px] uppercase text-[#5eead4]">
                             Shared event
                           </span>
                         )}
                         {noPublicOverlap && (
-                          <span className="border border-[#f5b841]/45 bg-[#f5b841]/10 px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#fcd37d]">
+                          <span className="border border-[#f5b841]/45 bg-[#f5b841]/10 px-1.5 py-0.5 font-mono text-[11px] uppercase text-[#fcd37d]">
                             Check link
                           </span>
                         )}
@@ -448,7 +448,7 @@ export function EvidenceBoardView({
                           type="button"
                           onClick={() => cycleTheory(stmt.id)}
                           title="Click to cycle your personal assessment"
-                          className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] cursor-pointer ${THEORY_STYLES[theory].color}`}
+                          className={`rounded-sm border px-2 py-0.5 font-mono text-[11px] cursor-pointer ${THEORY_STYLES[theory].color}`}
                         >
                           {THEORY_STYLES[theory].label}
                         </button>
@@ -470,7 +470,7 @@ export function EvidenceBoardView({
 
           {/* Right: Exhibits */}
           <div className="md:col-span-5 md:col-start-8 space-y-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#2dd4bf]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#2dd4bf]">
               Case Exhibits ({selectedStmtId ? 'Click to Pin' : 'Click to Inspect'})
             </p>
             {evidence.map((ev) => {
@@ -501,7 +501,7 @@ export function EvidenceBoardView({
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] text-[#f5b841]">{ev.catalogCode}</span>
                       {scanHit && (
-                        <span className="font-mono text-[10px] uppercase text-[#5eead4]">
+                        <span className="font-mono text-[11px] uppercase text-[#5eead4]">
                           Scanner Lead
                         </span>
                       )}
@@ -510,7 +510,7 @@ export function EvidenceBoardView({
                     <p className="mt-1 text-xs leading-relaxed text-[#a3b3c9]">{ev.summary}</p>
                   </button>
                   {linkedWitnesses.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-rule)] px-4 py-2 text-[10px]">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-rule)] px-4 py-2 text-[11px]">
                       <span className="text-[#64748b]">Witnesses:</span>
                       {linkedWitnesses.map((w) => (
                         <button
@@ -534,7 +534,7 @@ export function EvidenceBoardView({
       {/* Scanner clues list */}
       {scannerUsed && scannerLinks.length > 0 && (
         <section className="mt-7 border border-[#2dd4bf]/45 bg-[#10192b] p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#2dd4bf]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#2dd4bf]">
             Evidence Scanner Cross-Reference Leads
           </p>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">

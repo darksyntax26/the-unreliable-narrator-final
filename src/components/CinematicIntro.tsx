@@ -258,7 +258,7 @@ export function CinematicIntro({
 
       {/* Interactive Chapter Stage */}
       <main className="relative z-20 mx-auto flex w-full max-w-4xl flex-col items-center px-6 text-center">
-        <p className="relative overflow-hidden font-mono text-[11px] uppercase tracking-[0.26em] text-[#f5b841]">
+        <p className="relative overflow-hidden font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
           0{chapter + 1} · {CHAPTER_LABELS[chapter].toUpperCase()}
           {!reducedMotion && (
             <span
@@ -358,7 +358,7 @@ export function CinematicIntro({
         {chapter === 3 && (
           <div key="ch3" className="mt-6 max-w-2xl animate-fade-in">
             <div className="border border-[var(--color-rule-strong)] bg-[#0a101d]/90 p-5 sm:p-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                 Official Narrator Transcript
               </p>
               <p className="mt-2 font-serif text-2xl sm:text-3xl italic text-[#f1f5f9]">
@@ -391,7 +391,7 @@ export function CinematicIntro({
             <p className="font-serif text-[clamp(1.85rem,4vw,3rem)] italic leading-relaxed text-[#f1f5f9] text-balance">
               “I’ve told you everything you need to know.”
             </p>
-            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#a89d8c]">
+            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.15em] text-[#a89d8c]">
               Every shadow in this archive has a second voice.
             </p>
             <button
@@ -406,7 +406,7 @@ export function CinematicIntro({
 
         {chapter === 5 && (
           <div key="ch5" className="mt-4 animate-fade-in">
-            <p className="mx-auto max-w-2xl font-mono text-[11px] uppercase tracking-[0.22em] text-[#fcd37d]">
+            <p className="mx-auto max-w-2xl font-mono text-[11px] uppercase tracking-[0.15em] text-[#fcd37d]">
               What if the person telling you the story is the one deceiving you?
             </p>
             <h1 className="mt-5 font-serif text-[clamp(2.9rem,6.8vw,5.6rem)] font-semibold leading-[1.02] tracking-tight text-[#f1f5f9] animate-title-rise">
@@ -480,7 +480,7 @@ export function CinematicIntro({
                 />
                 <span>Skip intro on return visits</span>
               </label>
-              <span className="hidden md:inline font-mono text-[10px] tracking-[0.12em] text-[#64748b]">
+              <span className="hidden md:inline font-mono text-[11px] tracking-[0.12em] text-[#64748b]">
                 ENTER Advance · ESC Skip · R Replay
               </span>
             </div>

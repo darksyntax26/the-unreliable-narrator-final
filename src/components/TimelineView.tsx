@@ -46,7 +46,7 @@ export function TimelineView({
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Workspace</span>
           </button>
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
             Case {caseNumber} · Chronology
           </p>
           <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-semibold text-[#f1f5f9]">
@@ -72,14 +72,14 @@ export function TimelineView({
       {/* Statement Comparison Filter Strip */}
       <div className="mt-6 border border-[var(--color-rule)] bg-[#10192b] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f5b841]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f5b841]">
             Compare Against Briefing Statement
           </p>
           {selectedStmtId && (
             <button
               type="button"
               onClick={() => setSelectedStmtId(null)}
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5eead4] underline cursor-pointer"
+              className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5eead4] underline cursor-pointer"
             >
               Show All Events
             </button>
@@ -131,7 +131,7 @@ export function TimelineView({
 
       {/* Horizontal Proportion Track */}
       <div className="mt-5 border border-[var(--color-rule)] bg-[#10192b] p-5">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748b]">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
           Relative Sequence Span
         </p>
         <div className="relative mt-6 h-[3px] bg-[#060a12]">
@@ -180,7 +180,7 @@ export function TimelineView({
                     <Clock className="h-3.5 w-3.5 text-[#2dd4bf]" aria-hidden="true" />
                     <span>{evt.timeLabel}</span>
                   </p>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                     {evt.source}
                   </span>
                 </div>

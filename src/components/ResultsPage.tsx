@@ -191,10 +191,10 @@ export function ResultsPage({
       {/* Header & Final Score Count-Up */}
       <div className="flex flex-col gap-6 border-b border-[var(--color-rule)] pb-7 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#f5b841] tabular-nums">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841] tabular-nums">
             Level 0{reveal.levelNumber} · {reveal.difficulty} · Case {reveal.caseNumber} · Final Record Unsealed
           </p>
-          <h1 className="mt-2 font-serif text-4xl sm:text-5xl font-semibold text-[#f1f5f9]">
+          <h1 className="fluid-page-title mt-2 font-serif font-semibold text-[#f1f5f9]">
             {reveal.caseTitle}
           </h1>
           <p className="mt-2 font-serif text-xl italic text-[#fcd37d]">{score.rankTitle}</p>
@@ -205,14 +205,14 @@ export function ResultsPage({
             <button
               type="button"
               onClick={() => setSkipped(true)}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-[#2dd4bf]/55 bg-[#10192b] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5eead4] hover:bg-[#17233a] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#2dd4bf]/55 bg-[#10192b] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5eead4] hover:bg-[#17233a] cursor-pointer"
             >
               <FastForward className="h-3 w-3" aria-hidden="true" />
               <span>Skip to Full Report</span>
             </button>
           )}
           <div className="text-left md:text-right">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
               Authoritative Score
             </p>
             <p className="font-mono text-5xl font-semibold text-[#f1f5f9] tabular-nums">
@@ -239,7 +239,7 @@ export function ResultsPage({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p
-                className={`font-mono text-[10px] uppercase tracking-[0.18em] ${
+                className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
                   rewards.passed ? 'text-[#5eead4]' : 'text-[#f4516c]'
                 }`}
               >
@@ -396,7 +396,7 @@ export function ResultsPage({
 
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#f4516c]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f4516c]">
                       False Statement
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-[#a3b3c9] line-through decoration-[#e63956]/80">
@@ -404,7 +404,7 @@ export function ResultsPage({
                     </p>
                   </div>
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5eead4]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5eead4]">
                       Verified Truth
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-[#f1f5f9]">
@@ -459,7 +459,7 @@ export function ResultsPage({
 
       {/* Narrator's Confession (Typing Reveal) */}
       <section className="registration-marks mt-10 border border-[var(--color-rule-strong)] bg-[#0a101d] p-7 sm:p-9">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+        <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
           The Narrator’s Confession
         </p>
         <blockquote className="mt-4 font-serif text-xl sm:text-2xl italic leading-relaxed text-[#f1f5f9]">

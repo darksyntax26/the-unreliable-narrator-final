@@ -90,7 +90,7 @@ export function SettingsModal({
           <div className="flex items-center gap-2.5">
             <Settings className="h-4 w-4 text-[#2dd4bf]" aria-hidden="true" />
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64748b]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#64748b]">
                 Desk Controls
               </p>
               <h2
@@ -115,7 +115,7 @@ export function SettingsModal({
           {/* Audio Volume & Mute with Velocity-Tilt Slider */}
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                 Ambience &amp; Soundscapes
               </span>
               <button

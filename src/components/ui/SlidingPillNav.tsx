@@ -162,10 +162,10 @@ export function SlidingPillNav<T extends string>({
 
   const sizeClass =
     size === 'xs'
-      ? 'px-2.5 py-1 text-[11px] xl:px-3 xl:text-xs'
+      ? 'min-h-[32px] px-2.5 py-1 text-[11px] xl:px-3 xl:text-xs'
       : size === 'md'
-        ? 'px-4 py-2 text-xs sm:text-sm'
-        : 'px-3 py-1.5 text-xs';
+        ? 'min-h-[42px] px-4 py-2 text-xs sm:text-sm'
+        : 'min-h-[36px] px-3.5 py-1.5 text-xs';
 
   const pillColor =
     tone === 'crimson'

@@ -472,7 +472,7 @@ export function AccountPage({
               sizeClass="h-20 w-20 sm:h-24 sm:w-24"
             />
             <div className="min-w-0">
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
                 Investigator Dossier · Read-Only Identity
               </p>
               <h1 className="mt-1 truncate font-serif text-3xl font-semibold text-[#f1f5f9] sm:text-4xl">
@@ -539,7 +539,7 @@ export function AccountPage({
       <section className="mt-6 border archival-rule bg-[#10192b] p-6" aria-labelledby="career-stats-heading">
         <div className="flex flex-col gap-3 border-b archival-rule pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
               Server-Verified Record · Read-Only
             </p>
             <h2 id="career-stats-heading" className="mt-1 font-serif text-2xl font-semibold text-[#f1f5f9]">
@@ -568,7 +568,7 @@ export function AccountPage({
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="border archival-rule bg-[#0a101d] p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748b]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Cases Solved
             </p>
             <p className="mt-1 font-serif text-2xl text-[#f1f5f9] tabular-nums">
@@ -577,7 +577,7 @@ export function AccountPage({
             </p>
           </div>
           <div className="border archival-rule bg-[#0a101d] p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748b]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Perfect Clears
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-serif text-2xl text-[#fcd37d] tabular-nums">
@@ -586,7 +586,7 @@ export function AccountPage({
             </p>
           </div>
           <div className="border archival-rule bg-[#0a101d] p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748b]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Achievements
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-serif text-2xl text-[#f1f5f9] tabular-nums">
@@ -598,7 +598,7 @@ export function AccountPage({
             </p>
           </div>
           <div className="border archival-rule bg-[#0a101d] p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748b]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
               Forensic Tools
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-serif text-2xl text-[#f1f5f9] tabular-nums">
@@ -631,7 +631,7 @@ export function AccountPage({
           aria-labelledby="edit-profile-heading"
         >
           <div className="border-b archival-rule pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
               Identity Preferences
             </p>
             <h2 id="edit-profile-heading" className="mt-1 font-serif text-2xl font-semibold text-[#f1f5f9]">
@@ -703,7 +703,7 @@ export function AccountPage({
                       setUsername('');
                       setFieldErrors((prev) => ({ ...prev, username: undefined }));
                     }}
-                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b] hover:text-[#fcd37d] cursor-pointer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b] hover:text-[#fcd37d] cursor-pointer"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                     <span>Clear</span>
@@ -762,7 +762,7 @@ export function AccountPage({
                       setPhotoUrl('');
                       setFieldErrors((prev) => ({ ...prev, photoUrl: undefined }));
                     }}
-                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#64748b] hover:text-[#fcd37d] cursor-pointer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b] hover:text-[#fcd37d] cursor-pointer"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                     <span>Clear</span>
@@ -874,7 +874,7 @@ export function AccountPage({
         >
           <div>
             <div className="border-b archival-rule pb-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
                 Progress Consolidation
               </p>
               <h2
@@ -971,7 +971,7 @@ export function AccountPage({
         aria-labelledby="linked-methods-heading"
       >
         <div className="border-b archival-rule pb-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
             Account Security
           </p>
           <h2 id="linked-methods-heading" className="mt-1 font-serif text-2xl font-semibold text-[#f1f5f9]">
@@ -997,7 +997,7 @@ export function AccountPage({
                 {account.providers.includes('local') ? 'Active (scrypt protected)' : 'Not configured'}
               </p>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#fcd37d]">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#fcd37d]">
               {account.providers.includes('local') ? 'Linked' : 'Optional'}
             </span>
           </div>
@@ -1014,7 +1014,7 @@ export function AccountPage({
               </p>
             </div>
             {isGoogleLinked ? (
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5eead4]">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#5eead4]">
                 Linked
               </span>
             ) : googleLinkInfo.enabled ? (
@@ -1023,7 +1023,7 @@ export function AccountPage({
                 ref={googleLinkBtnRef}
               />
             ) : (
-              <span className="border border-[#f5b841]/35 bg-[#17233a] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#f5b841]">
+              <span className="border border-[#f5b841]/35 bg-[#17233a] px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#f5b841]">
                 Pending
               </span>
             )}

@@ -238,10 +238,10 @@ export function HeadquartersPage({
         <div className="relative z-10 p-6 sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#f5b841]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
                 Investigation Headquarters · Desk of Dossiers
               </p>
-              <h1 className="mt-1.5 font-serif text-4xl sm:text-5xl font-semibold tracking-[-0.02em] text-[#f1f5f9]">
+              <h1 className="fluid-page-title mt-1.5 font-serif font-semibold text-[#f1f5f9]">
                 Command Room
               </h1>
             </div>
@@ -343,7 +343,7 @@ export function HeadquartersPage({
               <div className="lg:col-span-5">
                 <div className="flex items-baseline justify-between gap-4">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748b]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                       Career Rank · Tier {profile.careerRank.level}
                     </p>
                     <p className="mt-0.5 font-serif text-2xl font-medium text-[#fcd37d]">
@@ -365,9 +365,9 @@ export function HeadquartersPage({
                 </div>
               </div>
 
-              <dl className="lg:col-span-7 grid grid-cols-3 sm:grid-cols-6 gap-4 text-xs lg:border-l border-[var(--color-rule)] lg:pl-6">
+              <dl className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-x-5 gap-y-4 text-xs lg:border-l border-[var(--color-rule)] lg:pl-6">
                 <div>
-                  <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                     Closed
                   </dt>
                   <dd className="mt-1 font-mono text-lg text-[#5eead4] tabular-nums">
@@ -375,7 +375,7 @@ export function HeadquartersPage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                     Perfect
                   </dt>
                   <dd className="mt-1 font-mono text-lg text-[#fcd37d] tabular-nums">
@@ -383,7 +383,7 @@ export function HeadquartersPage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                     Started
                   </dt>
                   <dd className="mt-1 font-mono text-lg text-[#f1f5f9] tabular-nums">
@@ -391,7 +391,7 @@ export function HeadquartersPage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#f5b841]">
+                  <dt className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                     <Lightbulb className="h-3 w-3" aria-hidden="true" />
                     <span>Hints</span>
                   </dt>
@@ -400,7 +400,7 @@ export function HeadquartersPage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#f5b841]">
+                  <dt className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                     <Radar className="h-3 w-3" aria-hidden="true" />
                     <span>Scan</span>
                   </dt>
@@ -409,7 +409,7 @@ export function HeadquartersPage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#f5b841]">
+                  <dt className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     <span>Retry</span>
                   </dt>
@@ -427,7 +427,7 @@ export function HeadquartersPage({
       <section className="mt-8" aria-labelledby="campaign-heading">
         <div className="mb-5 flex flex-col gap-2 border-b border-[var(--color-rule)] pb-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#2dd4bf]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#2dd4bf]">
               Active &amp; Sealed Files · {cases.length} Dossiers
             </p>
             <h2
@@ -454,7 +454,7 @@ export function HeadquartersPage({
               className="registration-marks relative lg:col-span-7 xl:col-span-8 overflow-hidden border bg-[#10192b] shadow-2xl"
               style={{ borderColor: featuredCase.unlocked ? `${featuredAccent}66` : 'var(--color-rule)' }}
             >
-              <div className="relative aspect-[16/9] max-h-[380px] w-full overflow-hidden bg-[#060a12]">
+              <div className="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden bg-[#060a12]">
                 <SafeImage
                   src={featuredCover}
                   alt={featuredCase.unlocked ? featuredCase.caseTitle : 'Sealed dossier'}
@@ -472,11 +472,11 @@ export function HeadquartersPage({
 
                 {/* Top stamps */}
                 <div className="absolute left-4 right-4 top-4 flex flex-wrap items-center justify-between gap-2">
-                  <span className="border border-[var(--color-rule-strong)] bg-[#060a12]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f1f5f9] tabular-nums">
+                  <span className="border border-[var(--color-rule-strong)] bg-[#060a12]/90 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f1f5f9] tabular-nums">
                     LVL 0{featuredCase.levelNumber} · CASE {featuredCase.caseNumber}
                   </span>
                   <span
-                    className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] ${
+                    className={`border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] ${
                       DIFFICULTY_ACCENT[featuredCase.difficulty] ?? DIFFICULTY_ACCENT.Easy
                     }`}
                   >
@@ -487,7 +487,7 @@ export function HeadquartersPage({
                 {/* Vertical rotated archive stamp */}
                 <span
                   aria-hidden="true"
-                  className="vertical-stamp hidden sm:block absolute right-4 bottom-4 font-mono text-[9px] uppercase tracking-[0.2em] text-[#a3b3c9]/65"
+                  className="vertical-stamp hidden sm:block absolute right-4 bottom-4 font-mono text-[11px] uppercase tracking-[0.15em] text-[#a3b3c9]/65"
                 >
                   DOSSIER {featuredCase.caseNumber}
                 </span>
@@ -498,7 +498,7 @@ export function HeadquartersPage({
                     <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#e63956]/75 bg-[#0a101d]/90 text-[#f4516c] shadow-xl">
                       <Lock className="h-6 w-6" aria-hidden="true" />
                     </span>
-                    <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#f1f5f9]">
+                    <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.15em] text-[#f1f5f9]">
                       Sealed File
                     </p>
                     <p className="mt-1 text-xs text-[#a3b3c9]">
@@ -536,7 +536,7 @@ export function HeadquartersPage({
                 {/* Cleared / Unsealed bottom-left stamp */}
                 <div className="absolute bottom-4 left-4 flex items-center gap-2">
                   {featuredCase.completed && (
-                    <span className="inline-flex items-center gap-1.5 border border-[#2dd4bf]/65 bg-[#060a12]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5eead4]">
+                    <span className="inline-flex items-center gap-1.5 border border-[#2dd4bf]/65 bg-[#060a12]/90 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5eead4]">
                       {featuredCase.perfectCleared ? (
                         <Star className="h-3.5 w-3.5 fill-[#f5b841] text-[#f5b841]" aria-hidden="true" />
                       ) : (
@@ -548,7 +548,7 @@ export function HeadquartersPage({
                     </span>
                   )}
                   {featuredIsJustUnlocked && !featuredCase.completed && (
-                    <span className="rubber-stamp border-[#f5b841] bg-[#060a12]/90 px-2.5 py-1 text-[10px] text-[#fcd37d]">
+                    <span className="rubber-stamp border-[#f5b841] bg-[#060a12]/90 px-2.5 py-1 text-[11px] text-[#fcd37d]">
                       Unsealed
                     </span>
                   )}
@@ -573,13 +573,13 @@ export function HeadquartersPage({
 
                 {featuredCase.unlocked && featuredCase.objectives.length > 0 && (
                   <div className="mt-5 border-t border-[var(--color-rule)] pt-4">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5b841]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
                       Investigation Objectives
                     </p>
                     <ul className="mt-2.5 space-y-1.5 text-xs text-[#a3b3c9]">
                       {featuredCase.objectives.slice(0, 4).map((obj, idx) => (
                         <li key={idx} className="flex items-start gap-2.5">
-                          <span className="font-mono text-[10px] text-[#64748b] tabular-nums mt-0.5">
+                          <span className="font-mono text-[11px] text-[#64748b] tabular-nums mt-0.5">
                             0{idx + 1}
                           </span>
                           <span>{obj}</span>
@@ -591,7 +591,7 @@ export function HeadquartersPage({
 
                 <dl className="mt-5 grid grid-cols-3 gap-4 border-y border-[var(--color-rule)] py-3 text-xs">
                   <div>
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                       Exhibits
                     </dt>
                     <dd className="mt-0.5 font-mono text-base text-[#f1f5f9] tabular-nums">
@@ -599,7 +599,7 @@ export function HeadquartersPage({
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                       Witnesses
                     </dt>
                     <dd className="mt-0.5 font-mono text-base text-[#f1f5f9] tabular-nums">
@@ -607,7 +607,7 @@ export function HeadquartersPage({
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748b]">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">
                       Personal Best
                     </dt>
                     <dd className="mt-0.5 font-mono text-base text-[#fcd37d] tabular-nums">
@@ -617,7 +617,7 @@ export function HeadquartersPage({
                 </dl>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748b]">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
                     {featuredCase.unlocked
                       ? `${featuredCase.objectives.length} objectives · 3 intentional lies`
                       : 'Restricted Archive'}
@@ -694,7 +694,7 @@ export function HeadquartersPage({
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em]">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em]">
                       <span className="tabular-nums" style={{ color: mission.unlocked ? accent : '#64748b' }}>
                         LVL 0{mission.levelNumber}
                       </span>
@@ -726,15 +726,15 @@ export function HeadquartersPage({
                         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     ) : mission.completed ? (
-                      <span className="font-mono text-[10px] font-medium text-[#5eead4] tabular-nums">
+                      <span className="font-mono text-[11px] font-medium text-[#5eead4] tabular-nums">
                         {mission.bestScore}/60
                       </span>
                     ) : isJustUnlocked ? (
-                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#fcd37d]">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#fcd37d]">
                         New
                       </span>
                     ) : (
-                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#a3b3c9]">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#a3b3c9]">
                         Open
                       </span>
                     )}
@@ -763,7 +763,7 @@ export function HeadquartersPage({
           >
             <div className="flex items-center justify-between border-b border-[var(--color-rule)] pb-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
                   Archival Service Record
                 </p>
                 <h2

@@ -110,7 +110,7 @@ export function PuzzleModal({
       <div className="my-auto w-full max-w-2xl border archival-rule bg-[#10192b] p-6 sm:p-7 shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b archival-rule pb-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f5b841]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#f5b841]">
               {puzzle.type.replace(/_/g, ' ')}
               {puzzle.requiredTool ? ` · ${puzzle.requiredTool.replace(/_/g, ' ')}` : ''}
             </p>
@@ -199,7 +199,7 @@ export function PuzzleModal({
                           : 'archival-rule bg-[#0a101d] text-[#a3b3c9] hover:border-[#f5b841]/50'
                       }`}
                     >
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#f5b841]">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#f5b841]">
                         {item.meta || (puzzle.type === 'fingerprint_match' ? 'Ridge Sample' : 'Option')}
                       </p>
                       <p className="mt-1 font-serif text-xl font-medium text-[#f1f5f9]">{item.label}</p>
@@ -296,11 +296,11 @@ export function PuzzleModal({
                           className="flex-1 text-left cursor-pointer"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[10px] text-[#f5b841]">
+                            <span className="font-mono text-[11px] text-[#f5b841]">
                               {item.meta || item.id.toUpperCase()}
                             </span>
                             {selected && (
-                              <span className="bg-[#e63956] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#f1f5f9]">
+                              <span className="bg-[#e63956] px-1.5 py-0.5 font-mono text-[11px] uppercase text-[#f1f5f9]">
                                 Flagged
                               </span>
                             )}
