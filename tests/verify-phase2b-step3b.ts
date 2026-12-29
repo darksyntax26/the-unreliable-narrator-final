@@ -415,9 +415,13 @@ async function runPhase2bStep3bFoundationVerification() {
       'utf-8',
     );
     assert.ok(
-      topBarSource.includes("screen !== 'login'") &&
+      (topBarSource.includes("screen !== 'login'") &&
         topBarSource.includes("screen !== 'register'") &&
-        topBarSource.includes("screen !== 'account'"),
+        topBarSource.includes("screen !== 'account'")) ||
+        (topBarSource.includes('!NON_CASE_SCREENS.has(screen)') &&
+          topBarSource.includes("'login'") &&
+          topBarSource.includes("'register'") &&
+          topBarSource.includes("'account'")),
       'TopBar must treat auth/account routes as top-level non-case screens',
     );
     assert.ok(

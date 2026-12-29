@@ -35,8 +35,31 @@ const EvidenceBoardView = lazy(() =>
 const ResultsPage = lazy(() =>
   import('./components/ResultsPage').then((m) => ({ default: m.ResultsPage })),
 );
+const LeaderboardsPage = lazy(() =>
+  import('./components/LeaderboardsPage').then((m) => ({ default: m.LeaderboardsPage })),
+);
+const FriendsPage = lazy(() =>
+  import('./components/FriendsPage').then((m) => ({ default: m.FriendsPage })),
+);
+const MessagesPage = lazy(() =>
+  import('./components/MessagesPage').then((m) => ({ default: m.MessagesPage })),
+);
+const GlobalChatPage = lazy(() =>
+  import('./components/GlobalChatPage').then((m) => ({ default: m.GlobalChatPage })),
+);
+const PublicProfilePage = lazy(() =>
+  import('./components/PublicProfilePage').then((m) => ({ default: m.PublicProfilePage })),
+);
+const NotificationsPage = lazy(() =>
+  import('./components/NotificationsPage').then((m) => ({ default: m.NotificationsPage })),
+);
+const AdminModerationPanel = lazy(() =>
+  import('./components/AdminModerationPanel').then((m) => ({ default: m.AdminModerationPanel })),
+);
+import { socialApi, type SocialStreamSummary } from './lib/socialApi';
 import { ApiClientError, gameApi } from './lib/api';
 import { audioEngine } from './lib/audio';
+import { musicPlayer } from './lib/music';
 import { authApi, type AuthSessionResponse, type MigrateGuestResponse } from './lib/authApi';
 import {
   loadPreferences,
@@ -123,8 +146,26 @@ export default function App() {
     if (parsed.route.screen === 'login') return 'login';
     if (parsed.route.screen === 'register') return 'register';
     if (parsed.route.screen === 'account') return 'account';
+    if (parsed.route.screen === 'leaderboards') return 'leaderboards';
+    if (parsed.route.screen === 'friends') return 'friends';
+    if (parsed.route.screen === 'messages') return 'messages';
+    if (parsed.route.screen === 'chat') return 'chat';
+    if (parsed.route.screen === 'profile') return 'profile';
+    if (parsed.route.screen === 'notifications') return 'notifications';
+    if (parsed.route.screen === 'admin') return 'admin';
     return 'hq';
   });
+  const [socialSummary, setSocialSummary] = useState<SocialStreamSummary | null>(null);
+  const [activeConversationId, setActiveConversationId] = useState<string | undefined>(() =>
+    initialParsedRef.current.route.screen === 'messages'
+      ? initialParsedRef.current.route.conversationId
+      : undefined,
+  );
+  const [activeProfileIdentifier, setActiveProfileIdentifier] = useState<string>(() =>
+    initialParsedRef.current.route.screen === 'profile'
+      ? initialParsedRef.current.route.identifier
+      : '',
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   useEffect(() => {
     syncReducedMotionAttr(preferences.reducedMotionOverride);
@@ -193,6 +234,7 @@ export default function App() {
   const routeStateRef = useRef({
     preferences,
     authStatus,
+    accountRole: account?.role ?? null,
     sessionId,
     activeCaseId,
     caseInfo,
@@ -205,6 +247,7 @@ export default function App() {
   routeStateRef.current = {
     preferences,
     authStatus,
+    accountRole: account?.role ?? null,
     sessionId,
     activeCaseId,
     caseInfo,
@@ -222,6 +265,8 @@ export default function App() {
         caseId?: CaseId | null;
         witnessId?: WitnessId;
         evidenceId?: EvidenceId;
+        conversationId?: string;
+        profileIdentifier?: string;
         mode?: 'push' | 'replace';
         scrollTop?: boolean;
       },
@@ -235,6 +280,8 @@ export default function App() {
         caseId: targetCaseId,
         witnessId: targetWitnessId,
         evidenceId: targetEvidenceId,
+        conversationId: opts?.conversationId,
+        profileIdentifier: opts?.profileIdentifier,
       });
       setScreen(targetScreen);
       applyHash(hash, opts?.mode ?? 'push');
@@ -523,11 +570,73 @@ export default function App() {
       setInviteRoomCode(initialRoomMatch[1].toUpperCase());
       setCoopOpen(true);
     }
+    if (initialParsed.route.screen === 'hq' && initialParsed.route.roomCode) {
+      setInviteRoomCode(initialParsed.route.roomCode);
+      setCoopOpen(true);
+    }
 
     return () => {
       active = false;
     };
   }, [applyResumePayload]);
+
+  const refreshSocialSummary = useCallback(async () => {
+    if (authStatus !== 'authenticated' || !account) {
+      setSocialSummary(null);
+      return;
+    }
+    try {
+      const summary = await socialApi.getSummary();
+      setSocialSummary(summary);
+    } catch {
+      // non-blocking
+    }
+  }, [authStatus, account]);
+
+  // Real-time social summary stream (SSE with graceful polling fallback across instances).
+  useEffect(() => {
+    if (authStatus !== 'authenticated' || !account) {
+      setSocialSummary(null);
+      return;
+    }
+    void refreshSocialSummary();
+    let es: EventSource | null = null;
+    try {
+      es = new EventSource('/api/social/stream');
+      es.addEventListener('summary', (evt) => {
+        try {
+          const parsed = JSON.parse((evt as MessageEvent).data) as SocialStreamSummary;
+          setSocialSummary(parsed);
+        } catch {
+          // ignore malformed heartbeat
+        }
+      });
+    } catch {
+      // fall through to polling
+    }
+    const poll = window.setInterval(() => {
+      void refreshSocialSummary();
+    }, 15_000);
+    return () => {
+      es?.close();
+      window.clearInterval(poll);
+    };
+  }, [authStatus, account, refreshSocialSummary]);
+
+  // Single root-level autoplay unlock for the continuous background soundtrack.
+  // Plays once across all screens and multiplayer rooms without restarting or duplicating.
+  useEffect(() => {
+    audioEngine.setMusicSoundtrackActive(true);
+    const unlockOnce = () => {
+      musicPlayer.handleFirstInteraction();
+    };
+    window.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
+    window.addEventListener('keydown', unlockOnce, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -544,6 +653,7 @@ export default function App() {
         routeValid: parsed.valid,
         preferences: current.preferences,
         authStatus: current.authStatus,
+        accountRole: current.accountRole,
         hasActiveSession: Boolean(current.sessionId && current.caseInfo),
         activeCaseId: current.caseInfo ? current.activeCaseId : null,
         caseInfo: current.caseInfo,
@@ -565,6 +675,16 @@ export default function App() {
       }
       if (resolved.evidenceId) {
         setActiveEvidenceId(resolved.evidenceId);
+      }
+      if (resolved.screen === 'messages') {
+        setActiveConversationId(resolved.conversationId);
+      }
+      if (resolved.screen === 'profile' && resolved.profileIdentifier) {
+        setActiveProfileIdentifier(resolved.profileIdentifier);
+      }
+      if (resolved.roomCode) {
+        setInviteRoomCode(resolved.roomCode);
+        setCoopOpen(true);
       }
       const roomMatch = window.location.hash.match(/[?&]room=([A-Za-z2-9]{6})(?:&|$)/);
       if (roomMatch) {
@@ -1273,6 +1393,44 @@ export default function App() {
         }
         return;
       }
+      if (target === 'leaderboards' || target === 'chat') {
+        resumeCancelledRef.current = true;
+        setErrorNotice(null);
+        syncScreenAndHash(target);
+        return;
+      }
+      if (target === 'friends' || target === 'messages' || target === 'notifications') {
+        resumeCancelledRef.current = true;
+        setErrorNotice(null);
+        if (authStatus === 'authenticated' || authStatus === 'loading') {
+          if (target === 'messages') setActiveConversationId(undefined);
+          syncScreenAndHash(target);
+        } else {
+          pendingAuthRedirectRef.current = 'hq';
+          syncScreenAndHash('login');
+        }
+        return;
+      }
+      if (target === 'admin') {
+        resumeCancelledRef.current = true;
+        setErrorNotice(null);
+        if (authStatus === 'authenticated' && account?.role === 'admin') {
+          syncScreenAndHash('admin');
+        } else {
+          syncScreenAndHash('hq');
+        }
+        return;
+      }
+      if (target === 'profile') {
+        resumeCancelledRef.current = true;
+        setErrorNotice(null);
+        if (activeProfileIdentifier) {
+          syncScreenAndHash('profile', { profileIdentifier: activeProfileIdentifier });
+        } else {
+          syncScreenAndHash('leaderboards');
+        }
+        return;
+      }
       if (!sessionId || !caseInfo) {
         // Never auto-start a case from route navigation without an active session.
         resumeCancelledRef.current = true;
@@ -1344,6 +1502,7 @@ export default function App() {
         hasResults={Boolean(reveal || score)}
         authStatus={authStatus}
         account={account}
+        socialSummary={socialSummary}
         onNavigate={handleNavigate}
         onOpenSettings={() => setSettingsOpen(true)}
         onStartNew={() => void handleStartCase('case_0427')}
@@ -1433,8 +1592,116 @@ export default function App() {
                   }
                 : undefined
             }
+            onOpenPublicProfile={(identifier) => {
+              setActiveProfileIdentifier(identifier);
+              syncScreenAndHash('profile', { profileIdentifier: identifier });
+            }}
+            onOpenAdmin={() => syncScreenAndHash('admin')}
           />
         )}
+
+        {screen === 'leaderboards' && (
+          <LeaderboardsPage
+            onOpenProfile={(identifier) => {
+              setActiveProfileIdentifier(identifier);
+              syncScreenAndHash('profile', { profileIdentifier: identifier });
+            }}
+          />
+        )}
+
+        {screen === 'friends' && (
+          <FriendsPage
+            onOpenProfile={(identifier) => {
+              setActiveProfileIdentifier(identifier);
+              syncScreenAndHash('profile', { profileIdentifier: identifier });
+            }}
+            onStartChat={(friendAccountId) => {
+              void socialApi
+                .openConversation(friendAccountId)
+                .then((res) => {
+                  setActiveConversationId(res.conversation.id);
+                  syncScreenAndHash('messages', { conversationId: res.conversation.id });
+                })
+                .catch((err) => {
+                  setErrorNotice(
+                    err instanceof ApiClientError ? err.message : 'Unable to open private conversation.',
+                  );
+                });
+            }}
+            onSummaryChange={() => void refreshSocialSummary()}
+          />
+        )}
+
+        {screen === 'messages' && (
+          <MessagesPage
+            initialConversationId={activeConversationId}
+            onSelectConversation={(convId) => {
+              setActiveConversationId(convId);
+              applyHash(buildHashForScreen({ screen: 'messages', conversationId: convId }), 'push');
+            }}
+            onOpenProfile={(identifier) => {
+              setActiveProfileIdentifier(identifier);
+              syncScreenAndHash('profile', { profileIdentifier: identifier });
+            }}
+            onSummaryChange={() => void refreshSocialSummary()}
+          />
+        )}
+
+        {screen === 'chat' && (
+          <GlobalChatPage
+            account={account}
+            onOpenProfile={(identifier) => {
+              setActiveProfileIdentifier(identifier);
+              syncScreenAndHash('profile', { profileIdentifier: identifier });
+            }}
+            onRequireLogin={() => syncScreenAndHash('login')}
+            onSummaryChange={() => void refreshSocialSummary()}
+          />
+        )}
+
+        {screen === 'profile' && (
+          <PublicProfilePage
+            identifier={activeProfileIdentifier}
+            isAuthenticated={authStatus === 'authenticated'}
+            onStartChat={(accountId) => {
+              void socialApi
+                .openConversation(accountId)
+                .then((res) => {
+                  setActiveConversationId(res.conversation.id);
+                  syncScreenAndHash('messages', { conversationId: res.conversation.id });
+                })
+                .catch((err) => {
+                  setErrorNotice(
+                    err instanceof ApiClientError ? err.message : 'Unable to open conversation.',
+                  );
+                });
+            }}
+            onRequireLogin={() => syncScreenAndHash('login')}
+            onBack={() => {
+              if (window.history.length > 1) {
+                window.history.back();
+              } else {
+                syncScreenAndHash('leaderboards');
+              }
+            }}
+          />
+        )}
+
+        {screen === 'notifications' && (
+          <NotificationsPage
+            onOpenLinkHash={(hash) => {
+              if (hash.startsWith('#/room/')) {
+                setInviteRoomCode(hash.slice(7).toUpperCase().slice(0, 6));
+                setCoopOpen(true);
+                return;
+              }
+              window.location.hash = hash;
+            }}
+            onSummaryChange={() => void refreshSocialSummary()}
+          />
+        )}
+
+        {screen === 'admin' && account?.role === 'admin' && <AdminModerationPanel />}
 
         {screen === 'hq' && (
           <HeadquartersPage
@@ -1690,6 +1957,7 @@ export default function App() {
             evidence={evidence}
             defaultDisplayName={account?.displayName}
             initialJoinCode={inviteRoomCode}
+            isAuthenticated={authStatus === 'authenticated'}
             onClose={() => {
               setCoopOpen(false);
               setInviteRoomCode('');

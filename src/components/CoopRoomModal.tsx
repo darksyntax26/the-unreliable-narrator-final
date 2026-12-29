@@ -7,15 +7,23 @@ import {
   Link2,
   Loader2,
   LogOut,
+  MessageSquare,
   Radio,
   RefreshCw,
   Send,
   Share2,
   ShieldX,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
 import { ApiClientError, roomApi } from '../lib/api';
+import {
+  socialApi,
+  type CoopRoomChatMessage,
+  type PublicPlayerCard,
+} from '../lib/socialApi';
+import { PlayerAvatar } from './PlayerAvatar';
 import type {
   CoopRoomSnapshot,
   EvidenceItem,
@@ -30,6 +38,7 @@ interface CoopRoomModalProps {
   evidence?: EvidenceItem[];
   defaultDisplayName?: string;
   initialJoinCode?: string;
+  isAuthenticated?: boolean;
   onClose: () => void;
 }
 
@@ -57,8 +66,16 @@ export function CoopRoomModal({
   evidence = [],
   defaultDisplayName,
   initialJoinCode = '',
+  isAuthenticated = false,
   onClose,
 }: CoopRoomModalProps) {
+  const [chatMessages, setChatMessages] = useState<CoopRoomChatMessage[]>([]);
+  const [chatDraft, setChatDraft] = useState('');
+  const [chatSending, setChatSending] = useState(false);
+  const [friends, setFriends] = useState<PublicPlayerCard[]>([]);
+  const [inviteBusyId, setInviteBusyId] = useState<string | null>(null);
+  const lastChatIdRef = useRef(0);
+  const chatBottomRef = useRef<HTMLDivElement | null>(null);
   const [displayName, setDisplayName] = useState(defaultDisplayName ?? '');
   const [joinCode, setJoinCode] = useState(initialJoinCode.toUpperCase().slice(0, 6));
   const [room, setRoom] = useState<CoopRoomSnapshot | null>(null);
@@ -116,6 +133,86 @@ export function CoopRoomModal({
     );
   }, []);
 
+  const loadRoomChat = useCallback(async (code: string, incremental = false) => {
+    try {
+      const res = await socialApi.listRoomMessages(
+        code,
+        incremental && lastChatIdRef.current > 0 ? lastChatIdRef.current : undefined,
+      );
+      if (incremental) {
+        if (res.messages.length > 0) {
+          setChatMessages((prev) => {
+            const seen = new Set(prev.map((m) => m.messageId));
+            return [...prev, ...res.messages.filter((m) => !seen.has(m.messageId))];
+          });
+          lastChatIdRef.current = Math.max(
+            lastChatIdRef.current,
+            res.messages[res.messages.length - 1].messageId,
+          );
+        }
+      } else {
+        setChatMessages(res.messages);
+        lastChatIdRef.current =
+          res.messages.length > 0 ? res.messages[res.messages.length - 1].messageId : 0;
+      }
+    } catch {
+      // non-blocking chat refresh
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!room?.roomCode) {
+      setChatMessages([]);
+      lastChatIdRef.current = 0;
+      return;
+    }
+    lastChatIdRef.current = 0;
+    void loadRoomChat(room.roomCode, false);
+    if (isAuthenticated) {
+      void socialApi
+        .getFriends()
+        .then((res) => setFriends(res.friends))
+        .catch(() => {});
+    }
+  }, [room?.roomCode, isAuthenticated, loadRoomChat]);
+
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [chatMessages.length]);
+
+  const handleSendChat = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!room || room.status === 'closed' || !chatDraft.trim() || chatSending) return;
+    setChatSending(true);
+    setError(null);
+    try {
+      const res = await socialApi.sendRoomMessage(room.roomCode, chatDraft.trim());
+      setChatDraft('');
+      setChatMessages((prev) =>
+        prev.some((m) => m.messageId === res.message.messageId) ? prev : [...prev, res.message],
+      );
+      lastChatIdRef.current = Math.max(lastChatIdRef.current, res.message.messageId);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Unable to send room message.');
+    } finally {
+      setChatSending(false);
+    }
+  };
+
+  const handleInviteFriend = async (friend: PublicPlayerCard) => {
+    if (!room || room.status === 'closed') return;
+    setInviteBusyId(friend.accountId);
+    setError(null);
+    try {
+      await socialApi.inviteFriendToRoom(room.roomCode, friend.accountId);
+      setNotice(`Invitation sent to ${friend.displayName}.`);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not send room invite.');
+    } finally {
+      setInviteBusyId(null);
+    }
+  };
+
   useEffect(() => {
     if (!room?.roomCode || room.status === 'closed') {
       setSseStatus(room?.status === 'closed' ? 'closed' : 'offline');
@@ -134,6 +231,7 @@ export function CoopRoomModal({
         const parsed = JSON.parse(evt.data) as {
           type?: string;
           eventId?: number;
+          eventType?: string;
           room?: CoopRoomSnapshot;
         };
         if (typeof parsed.eventId === 'number' && parsed.eventId > lastEventIdRef.current) {
@@ -141,6 +239,9 @@ export function CoopRoomModal({
         }
         if (parsed.type === 'snapshot' && parsed.room) {
           applyRoomUpdate(parsed.room);
+          if (parsed.eventType === 'chat_message') {
+            void loadRoomChat(parsed.room.roomCode, true);
+          }
         }
       } catch {
         // ignore heartbeat/malformed frame
@@ -748,6 +849,89 @@ export function CoopRoomModal({
                   </ul>
                 )}
               </form>
+            )}
+
+            {/* Integrated Room Chat */}
+            <section className="space-y-2 border-t archival-rule pt-4" aria-label="Room chat">
+              <div className="flex items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
+                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Room Chat ({chatMessages.length})</span>
+                </p>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7c7264]">
+                  Last 200 messages · Room members only
+                </span>
+              </div>
+              <div className="max-h-44 overflow-y-auto space-y-2 border archival-rule bg-[#0a101d] p-3">
+                {chatMessages.length === 0 ? (
+                  <p className="text-xs text-[#7a7164]">Coordinate clues and theories with your room here.</p>
+                ) : (
+                  chatMessages.map((m) => (
+                    <div key={m.messageId} className="flex items-start gap-2 text-xs">
+                      <PlayerAvatar
+                        displayName={m.senderDisplayName}
+                        username={m.senderUsername}
+                        photoUrl={m.senderPhotoUrl}
+                        size="xs"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <span className="font-medium text-[#fcd37d]">{m.senderDisplayName}</span>
+                        {m.senderUsername && (
+                          <span className="ml-1 font-mono text-[11px] text-[#7c7264]">@{m.senderUsername}</span>
+                        )}
+                        <span className="ml-1.5 font-mono text-[11px] text-[#6b6358]">
+                          {new Date(m.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        <p className="text-[#e2e8f0] whitespace-pre-wrap break-words">{m.body}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+                <div ref={chatBottomRef} />
+              </div>
+              <form onSubmit={handleSendChat} className="flex gap-2">
+                <input
+                  type="text"
+                  maxLength={500}
+                  value={chatDraft}
+                  disabled={isClosed || chatSending}
+                  onChange={(e) => setChatDraft(e.target.value)}
+                  placeholder={isClosed ? 'Room closed' : 'Message teammates in this room…'}
+                  className="min-h-[38px] flex-1 border archival-rule bg-[#060a12] px-3 py-1.5 text-xs text-[#f1f5f9] placeholder:text-[#64748b] disabled:opacity-55"
+                />
+                <button
+                  type="submit"
+                  disabled={isClosed || chatSending || !chatDraft.trim()}
+                  className="inline-flex min-h-[38px] items-center gap-1 bg-[#e63956] px-3.5 text-xs text-[#f1f5f9] hover:bg-[#f4516c] disabled:opacity-45 cursor-pointer"
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Send</span>
+                </button>
+              </form>
+            </section>
+
+            {/* Invite Accepted Friends */}
+            {isAuthenticated && friends.length > 0 && !isClosed && (
+              <section className="space-y-2 border-t archival-rule pt-4">
+                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b841]">
+                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Invite Friends</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {friends.slice(0, 8).map((f) => (
+                    <button
+                      key={f.accountId}
+                      type="button"
+                      disabled={inviteBusyId === f.accountId}
+                      onClick={() => void handleInviteFriend(f)}
+                      className="inline-flex items-center gap-1.5 rounded-sm border archival-rule bg-[#10192b] px-2.5 py-1.5 text-xs text-[#e2e8f0] hover:border-[#f5b841]/65 disabled:opacity-50 cursor-pointer"
+                    >
+                      <PlayerAvatar displayName={f.displayName} username={f.username} photoUrl={f.photoUrl} size="xs" />
+                      <span>{f.displayName}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
             )}
           </div>
         )}

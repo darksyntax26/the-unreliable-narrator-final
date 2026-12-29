@@ -698,7 +698,82 @@ export type CoopRoomEventType =
   | 'state_synced'
   | 'witness_asked'
   | 'phase_changed'
+  | 'chat_message'
   | 'room_closed';
+
+export type ProfileVisibility = 'public' | 'friends' | 'private';
+
+export type NotificationKind =
+  | 'friend_request'
+  | 'friend_accepted'
+  | 'private_message'
+  | 'global_mention'
+  | 'room_invite'
+  | 'room_activity'
+  | 'leaderboard_achievement'
+  | 'weekly_win'
+  | 'moderation';
+
+export type ReportSurface = 'private' | 'global' | 'room' | 'profile';
+export type ReportStatus = 'open' | 'reviewed' | 'dismissed' | 'actioned';
+export type XpEventSource = 'case_clear' | 'case_retry' | 'clue' | 'hotspot' | 'combo' | 'puzzle';
+
+export interface UserPrivacySettings {
+  profileVisibility: ProfileVisibility;
+  showOnlineStatus: boolean;
+  showStats: boolean;
+  showAchievements: boolean;
+  showActivity: boolean;
+  showLeaderboard: boolean;
+  allowFriendRequests: boolean;
+  notifyFriendRequests: boolean;
+  notifyPrivateMessages: boolean;
+  notifyGlobalMentions: boolean;
+  notifyRoomInvites: boolean;
+  notifyLeaderboards: boolean;
+}
+
+export interface PublicPlayerCard {
+  accountId: string;
+  username: string | null;
+  displayName: string;
+  photoUrl: string | null;
+  level: number;
+  careerTitle: string;
+  online: boolean | null;
+  isFriend?: boolean;
+  requestState?: 'none' | 'outgoing' | 'incoming' | 'blocked';
+  pendingRequestId?: string | null;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  accountId: string | null;
+  username: string | null;
+  displayName: string;
+  photoUrl: string | null;
+  xpEarned: number;
+  totalXp: number;
+  level: number;
+  careerTitle: string;
+  bestScore: number;
+  casesCompleted: number;
+  achievementCount: number;
+  topBadges: AchievementId[];
+  isYou: boolean;
+}
+
+export interface CoopRoomChatMessage {
+  messageId: number;
+  roomCode: string;
+  senderAccountId: string | null;
+  senderDisplayName: string;
+  senderUsername: string | null;
+  senderPhotoUrl: string | null;
+  isYou: boolean;
+  body: string;
+  createdAt: string;
+}
 
 export interface CoopAccusationSummary {
   totalScore: number;

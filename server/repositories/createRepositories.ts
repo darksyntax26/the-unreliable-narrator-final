@@ -19,6 +19,10 @@ import {
   SqliteRoomRepository,
   type RoomRepository,
 } from './roomRepository.js';
+import { InMemorySocialRepository } from './inMemorySocialRepository.js';
+import { PostgresSocialRepository } from './postgresSocialRepository.js';
+import type { SocialRepository } from './socialRepository.js';
+import { SqliteSocialRepository } from './sqliteSocialRepository.js';
 import type { SessionRepository } from './sessionRepository.js';
 import { SqliteAccountRepository } from './sqliteAccountRepository.js';
 import { openSqliteDatabase } from './sqliteClient.js';
@@ -32,6 +36,7 @@ export interface RepositoryBundle {
   readonly sessionRepo: SessionRepository;
   readonly accountRepo: AccountRepository;
   readonly roomRepo: RoomRepository;
+  readonly socialRepo: SocialRepository;
   close(): void | Promise<void>;
 }
 
@@ -76,6 +81,7 @@ export function createRepositories(options?: {
     const sessionRepo = new InMemorySessionRepository(maxSessions);
     const accountRepo = new InMemoryAccountRepository(profileRepo, sessionRepo);
     const roomRepo = new InMemoryRoomRepository();
+    const socialRepo = new InMemorySocialRepository();
     jsonRepo.setProtectedTokenHashProvider(() => accountRepo.getProtectedOwnerTokenHashes());
     return {
       provider: 'json',
@@ -83,6 +89,7 @@ export function createRepositories(options?: {
       sessionRepo,
       accountRepo,
       roomRepo,
+      socialRepo,
       close() {
         // nothing to close
       },
@@ -95,6 +102,7 @@ export function createRepositories(options?: {
   const sessionRepo = new SqliteSessionRepository({ dbPath, db: sharedDb, maxSessions });
   const accountRepo = new SqliteAccountRepository(sharedDb, profileRepo);
   const roomRepo = new SqliteRoomRepository(sharedDb);
+  const socialRepo = new SqliteSocialRepository(sharedDb);
   let closed = false;
 
   return {
@@ -103,6 +111,7 @@ export function createRepositories(options?: {
     sessionRepo,
     accountRepo,
     roomRepo,
+    socialRepo,
     close() {
       if (closed) return;
       closed = true;
@@ -171,6 +180,7 @@ export async function createRepositoriesAsync(
     const sessionRepo = new PostgresSessionRepository(pool, maxSessions, false);
     const accountRepo = new PostgresAccountRepository(pool, profileRepo);
     const roomRepo = new PostgresRoomRepository(pool);
+    const socialRepo = new PostgresSocialRepository(pool);
     let closed = false;
 
     return {
@@ -179,6 +189,7 @@ export async function createRepositoriesAsync(
       sessionRepo,
       accountRepo,
       roomRepo,
+      socialRepo,
       async close() {
         if (closed) return;
         closed = true;

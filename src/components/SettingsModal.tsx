@@ -1,8 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Film, Mic, MicOff, Settings, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  Film,
+  Mic,
+  MicOff,
+  Music,
+  Pause,
+  Play,
+  Settings,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { audioEngine, type AudioSettings } from '../lib/audio';
 import { gsap, MOTION_DURATION, MOTION_EASE, useGSAP, useReducedMotion } from '../lib/motion';
+import { SOUNDTRACK_TITLE, musicPlayer, type MusicSnapshot } from '../lib/music';
 import { SquashToggle, VelocityVolumeSlider } from './ui';
 
 interface SettingsModalProps {
@@ -23,9 +36,12 @@ export function SettingsModal({
   onClose,
 }: SettingsModalProps) {
   const [audio, setAudio] = useState<AudioSettings>(() => audioEngine.getSettings());
+  const [music, setMusic] = useState<MusicSnapshot>(() => musicPlayer.getSnapshot());
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const reduced = useReducedMotion(reducedMotionOverride);
+
+  useEffect(() => musicPlayer.subscribe(setMusic), []);
 
   useGSAP(
     () => {
@@ -84,7 +100,7 @@ export function SettingsModal({
     >
       <div
         ref={panelRef}
-        className="registration-marks w-full max-w-md border border-[var(--color-rule-strong)] bg-[#10192b] p-6 shadow-2xl"
+        className="registration-marks w-full max-w-md max-h-[90vh] overflow-y-auto border border-[var(--color-rule-strong)] bg-[#10192b] p-6 shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-[var(--color-rule)] pb-4">
           <div className="flex items-center gap-2.5">
@@ -112,6 +128,66 @@ export function SettingsModal({
         </div>
 
         <div className="mt-5 space-y-5 text-sm">
+          {/* Background Soundtrack */}
+          <div className="space-y-1 border-b border-[var(--color-rule)] pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#2dd4bf]">
+                  <Music className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Soundtrack</span>
+                </span>
+                <p className="mt-0.5 truncate text-xs text-[#a3b3c9]">{SOUNDTRACK_TITLE}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => musicPlayer.togglePlay()}
+                  className="inline-flex items-center gap-1 rounded-sm border border-[var(--color-rule)] bg-[#17233a] px-2.5 py-1.5 text-xs text-[#5eead4] hover:border-[#2dd4bf]/60 cursor-pointer"
+                >
+                  {music.enabled && music.status === 'playing' ? (
+                    <>
+                      <Pause className="h-3 w-3" aria-hidden="true" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3 w-3" aria-hidden="true" />
+                      <span>Play</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => musicPlayer.toggleMute()}
+                  aria-label={music.muted ? 'Unmute background music' : 'Mute background music'}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-sm border cursor-pointer ${
+                    music.muted || music.volume === 0
+                      ? 'border-[#e63956]/55 bg-[#e63956]/10 text-[#f4516c]'
+                      : 'border-[var(--color-rule)] bg-[#17233a] text-[#5eead4] hover:border-[#2dd4bf]/60'
+                  }`}
+                >
+                  {music.muted || music.volume === 0 ? (
+                    <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+            <VelocityVolumeSlider
+              id="settings-music-slider"
+              ariaLabel="Background music volume"
+              value={music.volume}
+              muted={music.muted}
+              accent="cyan"
+              alwaysShowBubble
+              onChange={(val) => musicPlayer.setVolume(val)}
+            />
+            {music.status === 'error' && music.errorMessage && (
+              <p className="text-[11px] text-[#fda4af]">{music.errorMessage}</p>
+            )}
+          </div>
+
           {/* Audio Volume & Mute with Velocity-Tilt Slider */}
           <div className="space-y-1">
             <div className="flex items-center justify-between">
@@ -124,7 +200,7 @@ export function SettingsModal({
                 className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs cursor-pointer ${
                   audio.muted || audio.volume === 0
                     ? 'border-[#e63956]/55 bg-[#e63956]/10 text-[#f4516c]'
-                    : 'border-[var(--color-rule)] bg-[#17233a] text-[#5eead4] hover:border-[#2dd4bf]/60'
+                    : 'border-[var(--color-rule)] bg-[#17233a] text-[#fcd37d] hover:border-[#f5b841]/60'
                 }`}
               >
                 {audio.muted || audio.volume === 0 ? (

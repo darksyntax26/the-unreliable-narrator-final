@@ -65,6 +65,11 @@ import { hashSessionId } from '../repositories/sessionRepository.js';
 import { createAdminRouter } from './adminRoutes.js';
 import { createAuthRouter } from './authRoutes.js';
 import { createRoomRouter } from './roomRoutes.js';
+import { createSocialRouter } from './socialRoutes.js';
+import {
+  recordAuthoritativeActivity,
+  recordAuthoritativeXpEvent,
+} from '../repositories/socialRepository.js';
 import type {
   CaseDefinition,
   ClueDiscoveryState,
@@ -282,6 +287,7 @@ export function createGameRouter(): Router {
   gameRouter.use('/auth', createAuthRouter());
   gameRouter.use('/admin', createAdminRouter());
   gameRouter.use('/rooms', createRoomRouter());
+  gameRouter.use('/social', createSocialRouter());
   // Fail closed when a stale/revoked/invalid auth cookie is presented to gameplay APIs.
   gameRouter.use(rejectInvalidAuthCookie);
 
@@ -1113,6 +1119,29 @@ gameRouter.post('/reveal', revealLimiter, async (req: Request, res: Response) =>
           sessionRepo: getSessionRepository(),
         });
         session.rewardGrant = rewards;
+        if (!rewards.alreadyClaimed) {
+          if (rewards.xpEarned > 0) {
+            await recordAuthoritativeXpEvent({
+              idempotencyKey: `reveal:${session.sessionId}`,
+              ownerTokenHash: tokenHash,
+              caseId: caseDef.caseId ?? session.caseId,
+              source: rewards.firstClear ? 'case_clear' : 'case_retry',
+              xpAmount: rewards.xpEarned,
+              scoreAmount: session.score.totalScore,
+              isWin: Boolean(rewards.passed),
+            });
+          }
+          if (rewards.passed) {
+            await recordAuthoritativeActivity({
+              ownerTokenHash: tokenHash,
+              kind: rewards.firstPerfect ? 'perfect_case' : 'case_completed',
+              summary: rewards.firstPerfect
+                ? `Achieved a flawless 60/60 on Case ${caseDef.caseNumber}: ${caseDef.caseTitle}`
+                : `Solved Case ${caseDef.caseNumber}: ${caseDef.caseTitle} (${session.score.totalScore}/${session.score.maxPossibleScore})`,
+              caseId: caseDef.caseId ?? session.caseId,
+            });
+          }
+        }
       }
 
       const payload: RevealPayload = {
@@ -1305,6 +1334,16 @@ gameRouter.post('/clue/discover', investigateLimiter, async (req: Request, res: 
       await saveSessionAsync(session);
     }
 
+    if (result.xpAwarded > 0) {
+      await recordAuthoritativeXpEvent({
+        idempotencyKey: `clue:${tokenHash}:${caseDef.caseId ?? session.caseId}:${clueId}`,
+        ownerTokenHash: tokenHash,
+        caseId: caseDef.caseId ?? session.caseId,
+        source: 'clue',
+        xpAmount: result.xpAwarded,
+      });
+    }
+
     res.json({
       message: result.message,
       newState: result.newState,
@@ -1381,6 +1420,16 @@ gameRouter.post('/hotspot/inspect', investigateLimiter, async (req: Request, res
       await saveSessionAsync(session);
     }
 
+    if (result.xpAwarded > 0) {
+      await recordAuthoritativeXpEvent({
+        idempotencyKey: `hotspot:${tokenHash}:${caseDef.caseId ?? session.caseId}:${hotspotId}`,
+        ownerTokenHash: tokenHash,
+        caseId: caseDef.caseId ?? session.caseId,
+        source: 'hotspot',
+        xpAmount: result.xpAwarded,
+      });
+    }
+
     res.json({
       message: result.message,
       hotspotId: result.hotspotId,
@@ -1420,6 +1469,15 @@ gameRouter.post('/clue/combine', investigateLimiter, async (req: Request, res: R
     if (!result.ok) {
       res.status(400).json({ error: result.errorCode, message: result.message });
       return;
+    }
+    if (result.xpAwarded > 0 && result.combination?.id) {
+      await recordAuthoritativeXpEvent({
+        idempotencyKey: `combo:${tokenHash}:${caseDef.caseId ?? session.caseId}:${result.combination.id}`,
+        ownerTokenHash: tokenHash,
+        caseId: caseDef.caseId ?? session.caseId,
+        source: 'combo',
+        xpAmount: result.xpAwarded,
+      });
     }
     res.json({
       alreadyCombined: result.alreadyCombined,
@@ -1480,6 +1538,16 @@ gameRouter.post('/puzzle/solve', investigateLimiter, async (req: Request, res: R
           ? 403
           : 400
       : 200;
+
+    if (result.ok && result.solved && !result.alreadySolved && result.xpAwarded > 0) {
+      await recordAuthoritativeXpEvent({
+        idempotencyKey: `puzzle:${tokenHash}:${caseDef.caseId ?? session.caseId}:${puzzleId}`,
+        ownerTokenHash: tokenHash,
+        caseId: caseDef.caseId ?? session.caseId,
+        source: 'puzzle',
+        xpAmount: result.xpAwarded,
+      });
+    }
 
     res.status(status).json({
       ok: result.ok,

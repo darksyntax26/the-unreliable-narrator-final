@@ -7,6 +7,7 @@ import { createGracefulShutdown } from './server/lifecycle/gracefulShutdown.js';
 import { setProfileRepository } from './server/game/profileStore.js';
 import { setSessionRepository } from './server/game/sessionStore.js';
 import { setRoomRepository } from './server/repositories/roomRepository.js';
+import { setSocialRepository } from './server/repositories/socialRepository.js';
 import { resolveLegacyJsonPath } from './server/repositories/createProfileRepository.js';
 import { createRepositoriesAsync } from './server/repositories/createRepositories.js';
 import { migrateJsonProfilesToSqlite } from './server/repositories/migrateJsonToSqlite.js';
@@ -19,6 +20,7 @@ async function bootstrap() {
   setSessionRepository(repositories.sessionRepo);
   setAccountRepository(repositories.accountRepo);
   setRoomRepository(repositories.roomRepo);
+  setSocialRepository(repositories.socialRepo);
 
   if (repositories.profileRepo instanceof SqliteProfileRepository) {
     const migration = await migrateJsonProfilesToSqlite(

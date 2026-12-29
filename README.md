@@ -1,84 +1,118 @@
-# The Unreliable Narrator — V2.0.0
+# The Unreliable Narrator — Final Edition
 
-A cinematic, multi-agent AI detective mystery adventure where the player progresses through four increasingly challenging investigations, exposes three deliberate lies inside every six-sentence briefing, links forensic proof across an interactive Evidence Board, earns server-authoritative rewards, and unseals each narrator's confession.
+An AI-powered detective mystery game wrapped in the **Midnight Rain** UI redesign, combining a 7-case single-player campaign, Gemini-powered witness interrogation, cooperative 4-player rooms, social gaming (leaderboards, friends, direct messages, global chat), continuous atmospheric soundtrack, Google OAuth, and Neon PostgreSQL persistence.
 
-> V1.0.0 remains permanently preserved on branch `main` and tag `v1.0.0`. V2 development lives on branch `v2-development`.
+---
 
-## Campaign Investigations
+## Core Features
 
-| Level | Case ID | Title | Difficulty | Initial State |
-| --- | --- | --- | --- | --- |
-| **01** | `case_0427` | **The Haveli Clock** | Easy | Unlocked (exact V1 Case 0427 preserved) |
-| **02** | `case_0428` | **The Midnight Alibi** | Medium | Unlocks on clearing Level 01 (2+ lies) |
-| **03** | `case_0429` | **The Vanishing Witness** | Hard | Unlocks on clearing Level 02 (2+ lies) |
-| **04** | `case_0430` | **The Final Deception** | Expert | Unlocks on clearing Level 03 (2+ lies) |
+### 1. Seven-Case Detective Campaign (`case_0427` – `case_0433`)
+- **Six sworn narrator statements per case — exactly three deliberate lies**, scored deterministically server-side (`60`-point rubric: `+10` lie caught, `+5` truth kept, `+5` matching exhibit proof bonus).
+- **Zero-leak backend authority:** secret lie ledgers, unrevealed clue details, puzzle solutions, and confessions remain strictly server-side until unlocked.
+- **Full investigation suite:** multi-location Crime Scene (hotspots, UV/magnifier tools, puzzles, clue drawer), Evidence Room with magnification, Evidence Board with animated SVG connection threads & Scanner, Timeline comparison, and Archive Forge synthesis matrix.
+- **AI Witness Interrogation:** powered by `@google/genai` with deterministic archival fallback, evidence confrontation, Retry/Press scrutiny tokens, and optional Web Speech mic input / voice output.
 
-## Four-Agent AI Architecture
+### 2. Midnight Rain UI & GSAP Motion System
+- **5-Chapter Welcome Home Page (`/`):** full-bleed courtyard with lightweight 2D canvas rain streaks, pointer parallax, pinned desktop demonstration dossier, SVG 3-pass protocol table, real 7-case film-strip reel, and 60-pt accounting ledger.
+- **Asymmetric Desk of Dossiers HQ (`#/hq`):** featured dossier paired with 7 stacked file tabs, wax-seal crack animation on newly unsealed cases, smart post-clear hero CTAs, and Honors modal.
+- **Signature Physics (`src/components/ui/`):**
+  - `SquashToggle` (3-stage launch/squash/settle switch)
+  - Dual-layer `MagneticButton` (GSAP `quickTo` parallax + radial sheen)
+  - `SlidingPillNav` (GPU `transform` liquid-mercury leading/trailing glide)
+  - `SkeletonHandoff` (beam-locked `clip-path` loading reveal)
+  - `VelocityVolumeSlider` (signed-velocity inertia tilt bubble)
+- **Full accessibility:** honors OS `prefers-reduced-motion` and in-app Reduced Motion override with fail-open reveals and `11px` minimum monospace floor.
 
-Coordinated server-side by `server/agents/orchestrator.ts` using `@google/genai` (configurable via `GEMINI_MODEL`, default `gemini-helium` — verified on Gemini API Free Tier & Interactions API), with deterministic fallbacks for every role:
+### 3. V4 Social Gaming Platform & Audio
+- **Daily & Weekly Leaderboards** (`#/leaderboards`) with competition reset timers.
+- **Friends & Public Investigator Profiles** (`#/friends`, `#/player/:id`).
+- **Global Chat** (`#/chat`), **Direct Messages** (`#/messages`), and **Co-op Room Team Chat + Friend Invites** (`CoopRoomModal`).
+- **Multiplayer Co-op Rooms:** 4-player cap with cross-instance SSE outbox event sync, shared case notes, and collaborative witness inquiries.
+- **Notifications, Player Reports & Admin Moderation** (`#/notifications`, `#/admin`) with server-side RBAC.
+- **Continuous Background Soundtrack:** *The Archivist's Gambit* (`public/audio/investigation-theme.mp3`) with play/pause, mute, volume controls, and `localStorage` persistence.
 
-1. **Agent 1 — Narrator** (`server/services/narratorService.ts`): Polishes the 6-sentence briefing (anchor-validated), generates subtle directional Hint Token clues (`POST /api/hint`), and delivers the post-reveal confession. Never leaks `lieLedger`.
-2. **Agent 2 — Witness** (`server/services/witnessService.ts`): Distinct character persona, motives, and boundaries per witness across all 4 cases; supports heightened **`pressureMode`** via Interrogation Retry tokens (`POST /api/retry-question`).
-3. **Agent 3 — Judge** (`server/services/judgeService.ts`): Produces per-statement judicial feedback prose from locked rulings. **Numeric points, pass/fail (`liesIdentified >= 2`), unlocks, and rewards are strictly controlled by deterministic backend logic.**
-4. **Agent 4 — Case Designer** (`server/services/caseDesignerService.ts` & `server/scripts/design-case.ts`): **Offline CLI generation and validation tool only** (`npm run design:case`, `npm run validate:cases`). Never exposed as a live HTTP endpoint and never writes unvalidated AI cases into live gameplay.
+### 4. Accounts, Persistence & Deployment Readiness
+- Local email/password authentication (`node:crypto` `scrypt`) + HttpOnly session cookies + optional **Google OAuth Sign-In** (RS256 JWKS verification, explicit linking).
+- Opt-in atomic guest-to-account progress migration.
+- Dual durable persistence layer: **SQLite** (`node:sqlite`, local dev default) and **PostgreSQL / Neon** (migrations v1–v7).
+- Production `Dockerfile` pinned to `node:24-alpine`, `/api/ready` database & case-cache readiness check, and 8-second graceful shutdown.
 
-## Key V2 Features
+---
 
-- **Cinematic Introduction:** 36-second 5-chapter film-still sequence (archive, stopped clock, desk/phone, rain window, title reveal) with slow camera motion, timed foley (clock tick/tock, paper rustle, vintage telephone ring, rain bed), Play/Pause (`Space`), Skip (`ESC`), Replay (`R`), chapter scrubber, returning-player skip preference, and `Replay Intro` access.
-- **Investigation HQ (Command Room):** 4 campaign dossiers with optimized original artwork, `Continue Case` shortcut when active, sealed/locked files, Career XP bar, Honors drawer, stats, and token inventory.
-- **Interactive 2.5D Crime Scenes:** Wide photorealistic room photography for every case (`scene_0427.jpg`–`scene_0430.jpg`) with 6 accurately placed physical hotspots, smooth camera zoom-to-object, hidden forensic discovery actions, keyboard navigation, and direct logging to the Evidence Room.
-- **Human-Like AI Interrogation & Evidence Confrontation:** All 13 witnesses across Levels 01–04 feature cohesive photorealistic noir portraits (`640px` optimized JPEGs for Levels 02–04; original V1 photos preserved for Case 0427). Present any exhibit (`POST /api/ask` / `POST /api/retry-question` with `evidenceId`) to confront witnesses in character or spend a Retry token for `pressureMode`.
-- **Investigation Board & Timeline:** SVG-threaded slate board linking Statements `S1`–`S6` ↔ Exhibits `A`–`E` ↔ Witnesses with player-controlled theory status tags (`Unverified` / `Supported` / `Questionable` / `Contradiction`), Evidence Scanner overlay, and chronological Timeline with statement comparison filtering.
-- **Server-Authoritative Progression:**
-  - **Pass / unlock rule:** Expose at least **2 of 3 lies**.
-  - **V1 per-case score rank (0–60):** preserved intact (`Chief Archival Detective` for 55–60).
-  - **V2 Campaign Career XP rank:** `Rookie Detective` → `Field Operative` → `Case Specialist` → `Senior Archivist` → `Grandmaster of the Archive`.
-  - **Idempotency:** Session-level (`claimedSessionIds`) + case-level (`firstClearCaseIds`, `firstPerfectCaseIds`) guards prevent duplicate XP, bonuses, unlocks, or achievement grants.
-  - **Reward tokens:** Hint Tokens, Evidence Scanner charges, and Interrogation Retry tokens are validated and decremented atomically server-side.
-- **Procedural Web Audio Engine:** 100% original synthesized Web Audio API ambient soundscape & SFX (zero copyrighted assets, autoplay-safe, mute + volume slider).
+## Tech Stack
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, GSAP (`gsap`, `@gsap/react`), Lucide Icons
+- **Backend:** Node.js (`>=22.13.0`), Express, `@google/genai`, `pg`, `node:sqlite`
 
-## Local Persistence & Future Cloud Run Storage
+---
 
-- **Local V2 development:** Profiles persist via `JsonProfileRepository` (`server/game/jsonProfileRepository.ts`) to `${DATA_DIR || 'server/data/runtime'}/profiles.json` (gitignored). Every read-modify-write cycle is **serialized through an async mutex queue** and flushed via `fsync` + **atomic temp-file rename** to prevent lost updates or partial writes under concurrent requests. Player tokens are opaque 256-bit `HttpOnly; SameSite=Lax` cookies stored strictly as **SHA-256 hashes** on disk.
-- **Important Cloud Run Warning:** Cloud Run's local container filesystem is **ephemeral** — even with `--max-instances=1`, scale-to-zero, restarts, and new revisions wipe local disk. For durable Cloud Run progression storage, replace `JsonProfileRepository` via the `ProfileRepository` interface (`server/game/profileRepository.ts`) with a persistent adapter such as **Firestore**, **Cloud SQL (PostgreSQL)**, or a **GCS-backed** store.
+## Local Development
 
-## Commands
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Configure environment variables** in `.env` (never commit `.env`):
+   ```env
+   DB_PROVIDER=sqlite
+   GEMINI_API_KEY=your_gemini_api_key
+   GOOGLE_CLIENT_ID=your_google_oauth_web_client_id   # optional for Google Sign-In
+   ```
+   For PostgreSQL / Neon:
+   ```env
+   DB_PROVIDER=postgres
+   DATABASE_URL=postgresql://...
+   DIRECT_DATABASE_URL=postgresql://...
+   ```
+   Run PostgreSQL migrations:
+   ```bash
+   npx tsx server/scripts/migrate-postgres.ts
+   ```
+3. **Build & run:**
+   ```bash
+   npm run build
+   npm start
+   ```
+   Or start in dev mode:
+   ```bash
+   npm run dev
+   ```
+
+---
+
+## Verification Scripts
 
 ```bash
-npm install
-cp .env.example .env       # Set GEMINI_API_KEY (optional; archival fallback works without it)
-npm run dev                # Start dev server on http://localhost:3000
-npm run lint               # TypeScript check
-npm run validate:cases     # Validate all 4 campaign cases
-npm run test:game          # V1 regression API & scoring tests
-npm run test:v2            # V2 campaign, concurrency, persistence & reward tests
-npm run build              # Production Vite + esbuild build
-npm start                  # Serve production build (NODE_ENV=production)
-npm run design:case -- --theme "..." --difficulty Medium --case-number 0431
+npm run lint
+npm run validate:cases
+npm run build
+npm run test:game
+npm run test:v2
+npm run test:v2-1
+npm run test:phase1
+npm run test:phase2a-step1
+npm run test:phase2a-step2
+npm run test:phase2b-step1
+npm run test:phase2b-step2
+npm run test:phase2b-step3
+npm run test:phase2b-step3b
+npm run test:gemini
+npm run test:google-auth
+npm run test:multiplayer-v6
+npm run test:cloudrun-step1
+npm run test:v4-social
+npm run test:music
 ```
 
-## API Endpoints
+---
 
-All `/api/*` endpoints enforce `Cache-Control: no-store` and memory-bounded per-IP rate limiting (HTTP `429` + `Retry-After`).
+## Deploying to Google Cloud Run (or Render)
+1. Connect this repository in **Google Cloud Console → Cloud Run** (*Continuously deploy from source repository*) or **Render → New Web Service**, selecting **Docker** (`/`).
+2. Configure environment variables (`NODE_ENV=production`, `DB_PROVIDER=postgres`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`).
+3. Add the resulting public `https://...` origin to **Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Web Client → Authorized JavaScript origins** to enable public Google Sign-In.
 
-| Endpoint | Method | Purpose |
-| --- | --- | --- |
-| `/api/health` | `GET` | Health status, version (`2.0.0`), and `aiConfigured` boolean |
-| `/api/profile` | `GET` | Server-authoritative Career XP, rank, tokens, unlocks & achievements |
-| `/api/cases` | `GET` | Campaign mission summaries with player lock/completion state |
-| `/api/start` | `POST` | Starts session for `{ caseId }` (defaults to `case_0427`; `403` if locked) |
-| `/api/evidence` | `GET` | Returns exhibits for active session (`?inspect=<id>` records review) |
-| `/api/ask` | `POST` | Standard witness interrogation (Agent 2) |
-| `/api/retry-question` | `POST` | Consumes 1 Retry token for `pressureMode` cross-examination |
-| `/api/hint` | `POST` | Consumes 1 Hint token for a subtle directional clue (Agent 1) |
-| `/api/scan` | `POST` | Consumes 1 Scanner charge once per session for board lead links |
-| `/api/accuse` | `POST` | Authoritative backend scoring (+10 / +5 / +5, max 60) & lock |
-| `/api/reveal` | `POST` | Unseals ledger, confession, and idempotent campaign rewards (`403` pre-accusation) |
+---
 
-## Security Highlights
-
-- `GEMINI_API_KEY` remains strictly server-side and is scrubbed from error classification.
-- `lieLedger` and `isCulprit` never cross `/api/cases`, `/api/profile`, `/api/start`, `/api/evidence`, `/api/ask`, `/api/hint`, `/api/scan`, or `/api/retry-question`.
-- Client-supplied score, XP, unlock, token, or achievement fields are ignored.
-- Security headers include `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and conditional production `Strict-Transport-Security`.
-- Malformed JSON returns HTTP `400`; >64 KB payloads return HTTP `413`; `x-powered-by` is disabled.
+## Security Notes
+- Never commit `.env`, API keys, database URLs, or local SQLite/JSON runtime data.
+- Secret lie ledgers, puzzle solutions, and confessions are strictly gated server-side.
+- Admin accounts are provisioned offline via `npm run build` → `node dist/provision-admin.js`.

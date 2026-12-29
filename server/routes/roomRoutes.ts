@@ -26,6 +26,17 @@ import {
   getSessionRepository,
   saveSessionAsync,
 } from '../game/sessionStore.js';
+import {
+  getSocialRepository,
+  peekSocialRepository,
+  recordAuthoritativeActivity,
+} from '../repositories/socialRepository.js';
+import {
+  MAX_ROOM_CHAT_MESSAGE_LEN,
+  SocialError,
+  sanitizeChatMessage,
+  sanitizePlainLine,
+} from '../social/socialHelpers.js';
 import { getAuthContext } from '../middleware/authMiddleware.js';
 import { createIpRateLimiter } from '../middleware/rateLimit.js';
 import {
@@ -435,6 +446,12 @@ export function createRoomRouter(options?: RoomRouterOptions): Router {
         hostDisplayName,
         sessionId: session.sessionId,
       });
+      void recordAuthoritativeActivity({
+        ownerTokenHash: callerHash,
+        kind: 'room_hosted',
+        summary: `Opened private co-op room for Case ${session.caseNumber}`,
+        caseId: session.caseId,
+      });
       res.status(201).json({
         room: toRoomSnapshot(room, callerHash, projectSessionContext(session)),
       });
@@ -464,6 +481,14 @@ export function createRoomRouter(options?: RoomRouterOptions): Router {
           message: 'Private room not found or expired.',
         });
         return;
+      }
+      if (room.hostTokenHash !== callerHash) {
+        void recordAuthoritativeActivity({
+          ownerTokenHash: callerHash,
+          kind: 'room_joined',
+          summary: `Joined co-op investigation on Case ${room.caseNumber}`,
+          caseId: room.caseId,
+        });
       }
       await broadcastRoomUpdate(room, 'member_joined', room.latestEventId);
       const projected = await loadProjected(room.sessionId);
@@ -760,6 +785,185 @@ export function createRoomRouter(options?: RoomRouterOptions): Router {
       console.error('[POST /api/rooms/:code/ask] failed:', err instanceof Error ? err.message : 'unknown');
       res.status(500).json({ error: 'ROOM_ASK_FAILED', message: 'Unable to question witness in room.' });
     }
+  });
+
+  /**
+   * GET /api/rooms/:code/chat
+   * Room-scoped chat history — strictly enforces membership so players from
+   * other rooms can never read messages.
+   */
+  router.get('/:code/chat', roomLimiter, async (req: Request, res: Response) => {
+    const roomCode = requireRoomCode(req, res);
+    if (!roomCode) return;
+
+    const callerHash = extractCallerTokenHash(req);
+    if (!callerHash) {
+      res.status(401).json({ error: 'PLAYER_AUTH_REQUIRED', message: 'Investigator session required.' });
+      return;
+    }
+
+    const room = await resolveRoomRepo().findRoom(roomCode);
+    if (!room) {
+      res.status(404).json({ error: 'ROOM_NOT_FOUND', message: 'Private room not found or expired.' });
+      return;
+    }
+    if (!room.members.some((m) => m.memberTokenHash === callerHash)) {
+      res.status(403).json({
+        error: 'ROOM_ACCESS_DENIED',
+        message: 'Join this private room before viewing its chat.',
+      });
+      return;
+    }
+
+    const social = peekSocialRepository();
+    if (!social) {
+      res.json({ messages: [] });
+      return;
+    }
+
+    const after = parseNonNegativeEventId(req.query.after);
+    const messages = await social.listRoomMessages({
+      roomCode,
+      viewerTokenHash: callerHash,
+      afterMessageId: after > 0 ? after : undefined,
+      limit: 100,
+    });
+    res.json({ messages });
+  });
+
+  /**
+   * POST /api/rooms/:code/chat
+   * Sends a message into this room's bounded history and broadcasts a `chat_message`
+   * event via the durable `coop_room_events` outbox for cross-instance sync.
+   */
+  router.post('/:code/chat', roomAskLimiter, async (req: Request, res: Response) => {
+    const roomCode = requireRoomCode(req, res);
+    if (!roomCode) return;
+
+    const callerHash = extractCallerTokenHash(req);
+    if (!callerHash) {
+      res.status(401).json({ error: 'PLAYER_AUTH_REQUIRED', message: 'Investigator session required.' });
+      return;
+    }
+
+    const room = await resolveRoomRepo().findRoom(roomCode);
+    if (!room) {
+      res.status(404).json({ error: 'ROOM_NOT_FOUND', message: 'Private room not found or expired.' });
+      return;
+    }
+    const member = room.members.find((m) => m.memberTokenHash === callerHash);
+    if (!member) {
+      res.status(403).json({ error: 'ROOM_ACCESS_DENIED', message: 'Not a member of this room.' });
+      return;
+    }
+    if (room.status === 'closed') {
+      res.status(409).json({ error: 'ROOM_CLOSED', message: 'This room has been closed by the host.' });
+      return;
+    }
+
+    const body = sanitizeChatMessage(
+      (req.body as Record<string, unknown> | undefined)?.body,
+      MAX_ROOM_CHAT_MESSAGE_LEN,
+    );
+    if (!body) {
+      res.status(400).json({ error: 'EMPTY_MESSAGE', message: 'Enter a message before sending.' });
+      return;
+    }
+
+    const social = peekSocialRepository();
+    if (!social) {
+      res.status(503).json({ error: 'CHAT_UNAVAILABLE', message: 'Room chat storage is unavailable.' });
+      return;
+    }
+
+    const auth = getAuthContext(req);
+    try {
+      const { message, roomEventId } = await social.sendRoomMessage({
+        roomCode,
+        senderTokenHash: callerHash,
+        senderAccountId: auth.kind === 'account' ? auth.account.id : null,
+        senderDisplayName: member.displayName,
+        senderUsername: auth.kind === 'account' ? auth.account.username : null,
+        senderPhotoUrl: auth.kind === 'account' ? auth.account.photoUrl : null,
+        body,
+      });
+
+      // Notify connected SSE listeners on this instance; other instances receive it via outbox poll.
+      const updatedRoom = (await resolveRoomRepo().findRoom(roomCode)) ?? room;
+      await broadcastRoomUpdate(
+        { ...updatedRoom, latestEventId: Math.max(updatedRoom.latestEventId, roomEventId) },
+        'chat_message',
+        Math.max(updatedRoom.latestEventId, roomEventId),
+      );
+      res.status(201).json({ message, roomEventId });
+    } catch (err) {
+      if (err instanceof SocialError) {
+        res.status(err.status).json({ error: err.code, message: err.message });
+        return;
+      }
+      console.error('[POST /api/rooms/:code/chat] failed:', err instanceof Error ? err.message : 'unknown');
+      res.status(500).json({ error: 'ROOM_CHAT_FAILED', message: 'Unable to send room message.' });
+    }
+  });
+
+  /**
+   * POST /api/rooms/:code/invite
+   * Invites an accepted friend into this active private room via notification.
+   */
+  router.post('/:code/invite', roomLimiter, async (req: Request, res: Response) => {
+    const roomCode = requireRoomCode(req, res);
+    if (!roomCode) return;
+
+    const auth = getAuthContext(req);
+    if (auth.kind !== 'account') {
+      res.status(401).json({ error: 'AUTH_REQUIRED', message: 'Sign in to invite friends to a room.' });
+      return;
+    }
+
+    const room = await resolveRoomRepo().findRoom(roomCode);
+    if (!room) {
+      res.status(404).json({ error: 'ROOM_NOT_FOUND', message: 'Private room not found or expired.' });
+      return;
+    }
+    if (!room.members.some((m) => m.memberTokenHash === auth.ownerTokenHash)) {
+      res.status(403).json({ error: 'ROOM_ACCESS_DENIED', message: 'Not a member of this room.' });
+      return;
+    }
+    if (room.status === 'closed') {
+      res.status(409).json({ error: 'ROOM_CLOSED', message: 'Cannot invite to a closed room.' });
+      return;
+    }
+
+    const targetAccountId = sanitizePlainLine(
+      (req.body as Record<string, unknown> | undefined)?.targetAccountId,
+      80,
+    );
+    if (!targetAccountId) {
+      res.status(400).json({ error: 'INVALID_TARGET', message: 'Friend account ID is required.' });
+      return;
+    }
+
+    const social = getSocialRepository();
+    if (!(await social.areFriends(auth.account.id, targetAccountId))) {
+      res.status(403).json({ error: 'FRIENDS_ONLY', message: 'You can only invite accepted friends.' });
+      return;
+    }
+    if (await social.isBlockedBetween(auth.account.id, targetAccountId)) {
+      res.status(403).json({ error: 'USER_BLOCKED', message: 'Cannot invite this player.' });
+      return;
+    }
+
+    await social.createNotification({
+      recipientAccountId: targetAccountId,
+      kind: 'room_invite',
+      title: 'Co-op Room Invitation',
+      body: `${auth.account.displayName} invited you to investigate Case ${room.caseNumber} (Room ${room.roomCode}).`,
+      actorAccountId: auth.account.id,
+      linkHash: `#/room/${room.roomCode}`,
+      dedupeKey: `rinv_${room.roomCode}_${targetAccountId}`,
+    });
+
+    res.status(201).json({ ok: true });
   });
 
   /**
