@@ -45,6 +45,7 @@ import type {
 } from '../types/game';
 import { NoticeBanner } from './NoticeBanner';
 import { SafeImage } from './SafeImage';
+import { socialApi, type UserPrivacySettings } from '../lib/socialApi';
 
 export interface AccountPageProps {
   authStatus: AuthStatus;
@@ -59,6 +60,8 @@ export interface AccountPageProps {
   onAuthExpired?: () => void;
   onReturnToHq: () => void;
   onContinueSession?: () => void;
+  onOpenPublicProfile?: (identifier: string) => void;
+  onOpenAdmin?: () => void;
 }
 
 interface ProfileFieldErrors {
@@ -124,6 +127,124 @@ function formatMemberDate(iso: string): string {
   });
 }
 
+function PrivacyPreferencesSection({
+  account,
+  onOpenPublicProfile,
+  onOpenAdmin,
+}: {
+  account: PublicAccount;
+  onOpenPublicProfile?: (identifier: string) => void;
+  onOpenAdmin?: () => void;
+}) {
+  const [settings, setSettings] = useState<UserPrivacySettings | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    void socialApi
+      .getPrivacy()
+      .then((res) => setSettings(res.settings))
+      .catch(() => {});
+  }, [account.id]);
+
+  const patch = async (next: Partial<UserPrivacySettings>) => {
+    if (!settings) return;
+    setSettings({ ...settings, ...next });
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await socialApi.updatePrivacy(next);
+      setSettings(res.settings);
+      setMsg('Privacy settings saved.');
+    } catch {
+      setMsg('Could not save privacy setting.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="mt-6 border archival-rule bg-[#151311] p-6" aria-labelledby="privacy-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b archival-rule pb-4">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#c6a564]">
+            Social &amp; Privacy
+          </p>
+          <h2 id="privacy-heading" className="mt-1 font-serif text-2xl font-semibold text-[#f5efe6]">
+            Public Profile &amp; Visibility
+          </h2>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {onOpenPublicProfile && (
+            <button
+              type="button"
+              onClick={() => onOpenPublicProfile(account.username || account.id)}
+              className="border border-[#c6a564]/50 bg-[#1f1912] px-3.5 py-2 font-mono text-[10px] uppercase tracking-wider text-[#dbc28c] hover:bg-[#c6a564]/15 cursor-pointer"
+            >
+              View Public Profile
+            </button>
+          )}
+          {account.role === 'admin' && onOpenAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="border border-[#8a2835]/70 bg-[#2a1216] px-3.5 py-2 font-mono text-[10px] uppercase tracking-wider text-[#f3d6da] hover:bg-[#3a171d] cursor-pointer"
+            >
+              Moderation Console
+            </button>
+          )}
+        </div>
+      </div>
+
+      {msg && <p className="mt-3 text-xs text-[#a7d2be]">{msg}</p>}
+
+      {settings && (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
+          <label className="flex items-center justify-between gap-3 border archival-rule bg-[#100e0c] px-4 py-3">
+            <span className="text-[#dfd5c5]">Profile Visibility</span>
+            <select
+              disabled={saving}
+              value={settings.profileVisibility}
+              onChange={(e) =>
+                void patch({ profileVisibility: e.target.value as UserPrivacySettings['profileVisibility'] })
+              }
+              className="border archival-rule bg-[#151311] px-2.5 py-1 text-[#f0eae0]"
+            >
+              <option value="public">Public</option>
+              <option value="friends">Friends Only</option>
+              <option value="private">Private</option>
+            </select>
+          </label>
+          {(
+            [
+              ['showOnlineStatus', 'Show online status'],
+              ['showStats', 'Show gameplay stats'],
+              ['showAchievements', 'Show achievements'],
+              ['showActivity', 'Show recent activity'],
+              ['showLeaderboard', 'Appear on leaderboards'],
+              ['allowFriendRequests', 'Allow friend requests'],
+            ] as const
+          ).map(([key, label]) => (
+            <label
+              key={key}
+              className="flex items-center justify-between gap-3 border archival-rule bg-[#100e0c] px-4 py-3 text-[#dfd5c5] cursor-pointer"
+            >
+              <span>{label}</span>
+              <input
+                type="checkbox"
+                disabled={saving}
+                checked={Boolean(settings[key])}
+                onChange={() => void patch({ [key]: !settings[key] })}
+                className="accent-[#c6a564]"
+              />
+            </label>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function AccountPage({
   authStatus,
   account,
@@ -137,6 +258,8 @@ export function AccountPage({
   onAuthExpired,
   onReturnToHq,
   onContinueSession,
+  onOpenPublicProfile,
+  onOpenAdmin,
 }: AccountPageProps) {
   const [displayName, setDisplayName] = useState(account?.displayName ?? '');
   const [username, setUsername] = useState(account?.username ?? '');
@@ -1030,6 +1153,12 @@ export function AccountPage({
           </div>
         </div>
       </section>
+
+      <PrivacyPreferencesSection
+        account={account}
+        onOpenPublicProfile={onOpenPublicProfile}
+        onOpenAdmin={onOpenAdmin}
+      />
     </div>
   );
 }

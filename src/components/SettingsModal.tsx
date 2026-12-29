@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Film, Mic, MicOff, Settings, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { Film, Mic, MicOff, Music, Pause, Play, Settings, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { audioEngine, type AudioSettings } from '../lib/audio';
+import { SOUNDTRACK_TITLE, musicPlayer, type MusicSnapshot } from '../lib/music';
 
 interface SettingsModalProps {
   voiceOverEnabled: boolean;
@@ -21,11 +22,14 @@ export function SettingsModal({
   onClose,
 }: SettingsModalProps) {
   const [audio, setAudio] = useState<AudioSettings>(() => audioEngine.getSettings());
+  const [music, setMusic] = useState<MusicSnapshot>(() => musicPlayer.getSnapshot());
   const [voiceSquashKey, setVoiceSquashKey] = useState(0);
   const [motionSquashKey, setMotionSquashKey] = useState(0);
   const [sliderVelocity, setSliderVelocity] = useState(0);
   const lastVolRef = useRef<{ val: number; at: number }>({ val: audio.volume, at: Date.now() });
   const decayTimerRef = useRef<number | null>(null);
+
+  useEffect(() => musicPlayer.subscribe(setMusic), []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -84,6 +88,63 @@ export function SettingsModal({
         </div>
 
         <div className="mt-5 space-y-5 text-sm">
+          {/* Background Soundtrack */}
+          <div className="space-y-2.5 border-b archival-rule pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#c6a564] font-mono">
+                  <Music className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Soundtrack</span>
+                </span>
+                <p className="mt-0.5 truncate text-xs text-[#bdb2a0]">{SOUNDTRACK_TITLE}</p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => musicPlayer.togglePlay()}
+                  className="inline-flex items-center gap-1 border archival-rule bg-[#1a1714] px-2.5 py-1 text-xs text-[#dbc28c] hover:border-[#c6a564]/65 cursor-pointer"
+                >
+                  {music.enabled && music.status === 'playing' ? (
+                    <>
+                      <Pause className="h-3 w-3" aria-hidden="true" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3 w-3" aria-hidden="true" />
+                      <span>Play</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => musicPlayer.toggleMute()}
+                  aria-label={music.muted ? 'Unmute background music' : 'Mute background music'}
+                  className="inline-flex h-7 w-7 items-center justify-center border archival-rule bg-[#1a1714] text-[#dbc28c] hover:border-[#c6a564]/65 cursor-pointer"
+                >
+                  {music.muted || music.volume === 0 ? (
+                    <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+            <input
+              type="range"
+              aria-label="Background music volume"
+              min={0}
+              max={1}
+              step={0.02}
+              value={music.muted ? 0 : music.volume}
+              onChange={(e) => musicPlayer.setVolume(Number(e.target.value))}
+              className="w-full accent-[#c6a564] cursor-pointer"
+            />
+            {music.status === 'error' && music.errorMessage && (
+              <p className="text-[11px] text-[#efa2ad]">{music.errorMessage}</p>
+            )}
+          </div>
+
           {/* Audio Volume & Mute */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">

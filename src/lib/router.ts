@@ -22,11 +22,18 @@ export type CaseScreen =
 
 export type RouteDescriptor =
   | { screen: 'cinematic'; isRootEmpty?: boolean }
-  | { screen: 'hq' }
+  | { screen: 'hq'; roomCode?: string }
   | { screen: 'landing' }
   | { screen: 'login' }
   | { screen: 'register' }
   | { screen: 'account' }
+  | { screen: 'leaderboards' }
+  | { screen: 'friends' }
+  | { screen: 'messages'; conversationId?: string }
+  | { screen: 'chat' }
+  | { screen: 'profile'; identifier: string }
+  | { screen: 'notifications' }
+  | { screen: 'admin' }
   | {
       screen: 'intro' | 'workspace' | 'scene' | 'board' | 'archive' | 'timeline' | 'accusation' | 'results';
       caseId: CaseId;
@@ -43,6 +50,7 @@ export interface ParsedHashResult {
 export type RouteRedirectReason =
   | 'root_preference'
   | 'auth_required'
+  | 'admin_required'
   | 'already_authenticated'
   | 'no_session'
   | 'case_mismatch'
@@ -58,6 +66,7 @@ export interface RouteGuardInput {
   routeValid: boolean;
   preferences: { hasCompletedMainIntro: boolean; skipIntroOnReturn: boolean };
   authStatus?: AuthStatus;
+  accountRole?: 'player' | 'admin' | null;
   hasActiveSession: boolean;
   activeCaseId: CaseId | null;
   caseInfo: PublicCaseInfo | null;
@@ -73,6 +82,9 @@ export interface GuardedRouteResolution {
   caseId?: CaseId;
   witnessId?: WitnessId;
   evidenceId?: EvidenceId;
+  conversationId?: string;
+  profileIdentifier?: string;
+  roomCode?: string;
   canonicalHash: string;
   redirected: boolean;
   reason?: RouteRedirectReason;
@@ -120,7 +132,7 @@ export function formatHash(route: RouteDescriptor): string {
     case 'cinematic':
       return '#/intro';
     case 'hq':
-      return '#/hq';
+      return route.roomCode ? `#/room/${encodeURIComponent(route.roomCode)}` : '#/hq';
     case 'landing':
       return '#/classic';
     case 'login':
@@ -129,6 +141,20 @@ export function formatHash(route: RouteDescriptor): string {
       return '#/register';
     case 'account':
       return '#/account';
+    case 'leaderboards':
+      return '#/leaderboards';
+    case 'friends':
+      return '#/friends';
+    case 'messages':
+      return route.conversationId ? `#/messages/${encodeURIComponent(route.conversationId)}` : '#/messages';
+    case 'chat':
+      return '#/chat';
+    case 'profile':
+      return `#/player/${encodeURIComponent(route.identifier)}`;
+    case 'notifications':
+      return '#/notifications';
+    case 'admin':
+      return '#/admin';
     case 'interrogation': {
       const base = `#/case/${encodeURIComponent(route.caseId)}/witness`;
       return route.witnessId ? `${base}/${encodeURIComponent(route.witnessId)}` : base;
@@ -147,14 +173,27 @@ export function buildHashForScreen(params: {
   caseId?: CaseId | null;
   witnessId?: WitnessId;
   evidenceId?: EvidenceId;
+  conversationId?: string;
+  profileIdentifier?: string;
 }): string {
-  const { screen, caseId, witnessId, evidenceId } = params;
+  const { screen, caseId, witnessId, evidenceId, conversationId, profileIdentifier } = params;
   if (screen === 'cinematic') return formatHash({ screen: 'cinematic' });
   if (screen === 'hq') return formatHash({ screen: 'hq' });
   if (screen === 'landing') return formatHash({ screen: 'landing' });
   if (screen === 'login') return formatHash({ screen: 'login' });
   if (screen === 'register') return formatHash({ screen: 'register' });
   if (screen === 'account') return formatHash({ screen: 'account' });
+  if (screen === 'leaderboards') return formatHash({ screen: 'leaderboards' });
+  if (screen === 'friends') return formatHash({ screen: 'friends' });
+  if (screen === 'messages') return formatHash({ screen: 'messages', conversationId });
+  if (screen === 'chat') return formatHash({ screen: 'chat' });
+  if (screen === 'profile') {
+    return profileIdentifier
+      ? formatHash({ screen: 'profile', identifier: profileIdentifier })
+      : formatHash({ screen: 'leaderboards' });
+  }
+  if (screen === 'notifications') return formatHash({ screen: 'notifications' });
+  if (screen === 'admin') return formatHash({ screen: 'admin' });
   if (!caseId || !isValidRouteCaseId(caseId)) return formatHash({ screen: 'hq' });
 
   if (screen === 'interrogation') {
@@ -221,6 +260,51 @@ export function parseHash(rawHash: string): ParsedHashResult {
     }
     if (seg === 'account') {
       return { route: { screen: 'account' }, valid: true, normalizedHash: '#/account' };
+    }
+    if (seg === 'leaderboards') {
+      return { route: { screen: 'leaderboards' }, valid: true, normalizedHash: '#/leaderboards' };
+    }
+    if (seg === 'friends') {
+      return { route: { screen: 'friends' }, valid: true, normalizedHash: '#/friends' };
+    }
+    if (seg === 'messages') {
+      return { route: { screen: 'messages' }, valid: true, normalizedHash: '#/messages' };
+    }
+    if (seg === 'chat') {
+      return { route: { screen: 'chat' }, valid: true, normalizedHash: '#/chat' };
+    }
+    if (seg === 'notifications') {
+      return { route: { screen: 'notifications' }, valid: true, normalizedHash: '#/notifications' };
+    }
+    if (seg === 'admin') {
+      return { route: { screen: 'admin' }, valid: true, normalizedHash: '#/admin' };
+    }
+    return { route: { screen: 'hq' }, valid: false, normalizedHash: '#/hq' };
+  }
+
+  if (segments.length === 2 && segments[0] === 'messages') {
+    const rawId = safeDecode(segments[1]);
+    if (rawId && isValidRouteEntityId(rawId)) {
+      const route: RouteDescriptor = { screen: 'messages', conversationId: rawId };
+      return { route, valid: true, normalizedHash: formatHash(route) };
+    }
+    return { route: { screen: 'messages' }, valid: false, normalizedHash: '#/messages' };
+  }
+
+  if (segments.length === 2 && segments[0] === 'player') {
+    const rawId = safeDecode(segments[1]);
+    if (rawId && isValidRouteEntityId(rawId)) {
+      const route: RouteDescriptor = { screen: 'profile', identifier: rawId };
+      return { route, valid: true, normalizedHash: formatHash(route) };
+    }
+    return { route: { screen: 'leaderboards' }, valid: false, normalizedHash: '#/leaderboards' };
+  }
+
+  if (segments.length === 2 && segments[0] === 'room') {
+    const rawCode = safeDecode(segments[1])?.toUpperCase() ?? '';
+    if (/^[A-Z2-9]{6}$/.test(rawCode)) {
+      const route: RouteDescriptor = { screen: 'hq', roomCode: rawCode };
+      return { route, valid: true, normalizedHash: formatHash(route) };
     }
     return { route: { screen: 'hq' }, valid: false, normalizedHash: '#/hq' };
   }
@@ -290,6 +374,7 @@ export function resolveGuardedRoute(input: RouteGuardInput): GuardedRouteResolut
     routeValid,
     preferences,
     authStatus = 'guest',
+    accountRole = null,
     hasActiveSession,
     activeCaseId,
     caseInfo,
@@ -300,12 +385,18 @@ export function resolveGuardedRoute(input: RouteGuardInput): GuardedRouteResolut
     activeEvidenceId,
   } = input;
 
-  // Protected account route: keep loading state stable; redirect non-authenticated users to login.
-  if (route.screen === 'account') {
+  // Protected account / social routes requiring authentication.
+  if (
+    route.screen === 'account' ||
+    route.screen === 'friends' ||
+    route.screen === 'messages' ||
+    route.screen === 'notifications'
+  ) {
     if (authStatus === 'loading' || authStatus === 'authenticated') {
       return {
-        screen: 'account',
-        canonicalHash: '#/account',
+        screen: route.screen,
+        conversationId: route.screen === 'messages' ? route.conversationId : undefined,
+        canonicalHash: formatHash(route),
         redirected: false,
       };
     }
@@ -314,6 +405,32 @@ export function resolveGuardedRoute(input: RouteGuardInput): GuardedRouteResolut
       canonicalHash: '#/login',
       redirected: true,
       reason: 'auth_required',
+    };
+  }
+
+  if (route.screen === 'admin') {
+    if (authStatus === 'loading') {
+      return { screen: 'admin', canonicalHash: '#/admin', redirected: false };
+    }
+    if (authStatus !== 'authenticated') {
+      return { screen: 'login', canonicalHash: '#/login', redirected: true, reason: 'auth_required' };
+    }
+    if (accountRole !== 'admin') {
+      return { screen: 'hq', canonicalHash: '#/hq', redirected: true, reason: 'admin_required' };
+    }
+    return { screen: 'admin', canonicalHash: '#/admin', redirected: false };
+  }
+
+  if (route.screen === 'leaderboards' || route.screen === 'chat') {
+    return { screen: route.screen, canonicalHash: formatHash(route), redirected: false };
+  }
+
+  if (route.screen === 'profile') {
+    return {
+      screen: 'profile',
+      profileIdentifier: route.identifier,
+      canonicalHash: formatHash(route),
+      redirected: false,
     };
   }
 
@@ -364,7 +481,8 @@ export function resolveGuardedRoute(input: RouteGuardInput): GuardedRouteResolut
   if (route.screen === 'hq') {
     return {
       screen: 'hq',
-      canonicalHash: '#/hq',
+      roomCode: route.roomCode,
+      canonicalHash: formatHash(route),
       redirected: false,
     };
   }

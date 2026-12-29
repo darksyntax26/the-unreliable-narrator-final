@@ -347,4 +347,240 @@ function runSchemaMigrations(db: DatabaseSync): void {
       throw err;
     }
   }
+
+  if (!applied.has(7)) {
+    db.exec('BEGIN IMMEDIATE;');
+    try {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS user_privacy_settings (
+          account_id TEXT PRIMARY KEY,
+          profile_visibility TEXT NOT NULL DEFAULT 'public' CHECK (profile_visibility IN ('public', 'friends', 'private')),
+          show_online_status INTEGER NOT NULL DEFAULT 1,
+          show_stats INTEGER NOT NULL DEFAULT 1,
+          show_achievements INTEGER NOT NULL DEFAULT 1,
+          show_activity INTEGER NOT NULL DEFAULT 1,
+          show_leaderboard INTEGER NOT NULL DEFAULT 1,
+          allow_friend_requests INTEGER NOT NULL DEFAULT 1,
+          notify_friend_requests INTEGER NOT NULL DEFAULT 1,
+          notify_private_messages INTEGER NOT NULL DEFAULT 1,
+          notify_global_mentions INTEGER NOT NULL DEFAULT 1,
+          notify_room_invites INTEGER NOT NULL DEFAULT 1,
+          notify_leaderboards INTEGER NOT NULL DEFAULT 1,
+          chat_muted_until TEXT,
+          chat_mute_reason TEXT,
+          last_active_at TEXT,
+          updated_at TEXT NOT NULL,
+          FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS xp_events (
+          id TEXT PRIMARY KEY,
+          idempotency_key TEXT NOT NULL UNIQUE,
+          owner_token_hash TEXT NOT NULL,
+          account_id TEXT,
+          case_id TEXT,
+          source TEXT NOT NULL,
+          xp_amount INTEGER NOT NULL CHECK (xp_amount >= 0),
+          score_amount INTEGER NOT NULL DEFAULT 0,
+          is_win INTEGER NOT NULL DEFAULT 0,
+          day_key TEXT NOT NULL,
+          week_key TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_xp_events_day ON xp_events (day_key, xp_amount DESC);
+        CREATE INDEX IF NOT EXISTS idx_xp_events_week ON xp_events (week_key, xp_amount DESC);
+        CREATE INDEX IF NOT EXISTS idx_xp_events_owner_time ON xp_events (owner_token_hash, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_xp_events_account_day ON xp_events (account_id, day_key);
+        CREATE INDEX IF NOT EXISTS idx_xp_events_account_week ON xp_events (account_id, week_key);
+
+        CREATE TABLE IF NOT EXISTS friend_requests (
+          id TEXT PRIMARY KEY,
+          sender_account_id TEXT NOT NULL,
+          recipient_account_id TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected', 'cancelled')),
+          created_at TEXT NOT NULL,
+          responded_at TEXT,
+          CHECK (sender_account_id <> recipient_account_id),
+          FOREIGN KEY (sender_account_id) REFERENCES accounts (id) ON DELETE CASCADE,
+          FOREIGN KEY (recipient_account_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_friend_requests_pending_pair
+          ON friend_requests (sender_account_id, recipient_account_id)
+          WHERE status = 'pending';
+        CREATE INDEX IF NOT EXISTS idx_friend_requests_recipient
+          ON friend_requests (recipient_account_id, status, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_friend_requests_sender
+          ON friend_requests (sender_account_id, status, created_at DESC);
+
+        CREATE TABLE IF NOT EXISTS friendships (
+          account_a_id TEXT NOT NULL,
+          account_b_id TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          PRIMARY KEY (account_a_id, account_b_id),
+          CHECK (account_a_id < account_b_id),
+          FOREIGN KEY (account_a_id) REFERENCES accounts (id) ON DELETE CASCADE,
+          FOREIGN KEY (account_b_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_friendships_a ON friendships (account_a_id);
+        CREATE INDEX IF NOT EXISTS idx_friendships_b ON friendships (account_b_id);
+
+        CREATE TABLE IF NOT EXISTS user_blocks (
+          blocker_account_id TEXT NOT NULL,
+          blocked_account_id TEXT NOT NULL,
+          reason TEXT,
+          created_at TEXT NOT NULL,
+          PRIMARY KEY (blocker_account_id, blocked_account_id),
+          CHECK (blocker_account_id <> blocked_account_id),
+          FOREIGN KEY (blocker_account_id) REFERENCES accounts (id) ON DELETE CASCADE,
+          FOREIGN KEY (blocked_account_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_user_blocks_blocked ON user_blocks (blocked_account_id);
+
+        CREATE TABLE IF NOT EXISTS private_conversations (
+          id TEXT PRIMARY KEY,
+          participant_a_id TEXT NOT NULL,
+          participant_b_id TEXT NOT NULL,
+          last_message_at TEXT,
+          last_message_preview TEXT NOT NULL DEFAULT '',
+          participant_a_last_read_id INTEGER NOT NULL DEFAULT 0,
+          participant_b_last_read_id INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL,
+          UNIQUE (participant_a_id, participant_b_id),
+          CHECK (participant_a_id < participant_b_id),
+          FOREIGN KEY (participant_a_id) REFERENCES accounts (id) ON DELETE CASCADE,
+          FOREIGN KEY (participant_b_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_private_conversations_a ON private_conversations (participant_a_id, last_message_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_private_conversations_b ON private_conversations (participant_b_id, last_message_at DESC);
+
+        CREATE TABLE IF NOT EXISTS private_messages (
+          message_id INTEGER PRIMARY KEY AUTOINCREMENT,
+          conversation_id TEXT NOT NULL,
+          sender_account_id TEXT NOT NULL,
+          body TEXT NOT NULL,
+          client_msg_id TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (conversation_id) REFERENCES private_conversations (id) ON DELETE CASCADE,
+          FOREIGN KEY (sender_account_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_private_messages_client_id
+          ON private_messages (conversation_id, sender_account_id, client_msg_id)
+          WHERE client_msg_id IS NOT NULL;
+        CREATE INDEX IF NOT EXISTS idx_private_messages_conv_id
+          ON private_messages (conversation_id, message_id DESC);
+
+        CREATE TABLE IF NOT EXISTS global_chat_messages (
+          message_id INTEGER PRIMARY KEY AUTOINCREMENT,
+          sender_account_id TEXT NOT NULL,
+          body TEXT NOT NULL,
+          deleted_at TEXT,
+          deleted_by_account_id TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (sender_account_id) REFERENCES accounts (id) ON DELETE CASCADE,
+          FOREIGN KEY (deleted_by_account_id) REFERENCES accounts (id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_global_chat_messages_id
+          ON global_chat_messages (message_id DESC);
+
+        CREATE TABLE IF NOT EXISTS global_chat_reads (
+          account_id TEXT PRIMARY KEY,
+          last_read_message_id INTEGER NOT NULL DEFAULT 0,
+          updated_at TEXT NOT NULL,
+          FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS coop_room_messages (
+          message_id INTEGER PRIMARY KEY AUTOINCREMENT,
+          room_code TEXT NOT NULL,
+          sender_token_hash TEXT NOT NULL,
+          sender_account_id TEXT,
+          sender_display_name TEXT NOT NULL,
+          sender_username TEXT,
+          sender_photo_url TEXT,
+          body TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (room_code) REFERENCES coop_rooms (room_code) ON DELETE CASCADE,
+          FOREIGN KEY (sender_account_id) REFERENCES accounts (id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_coop_room_messages_room_id
+          ON coop_room_messages (room_code, message_id DESC);
+
+        CREATE TABLE IF NOT EXISTS notifications (
+          id TEXT PRIMARY KEY,
+          recipient_account_id TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          title TEXT NOT NULL,
+          body TEXT NOT NULL,
+          actor_account_id TEXT,
+          link_hash TEXT,
+          dedupe_key TEXT,
+          is_read INTEGER NOT NULL DEFAULT 0,
+          read_at TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (recipient_account_id) REFERENCES accounts (id) ON DELETE CASCADE,
+          FOREIGN KEY (actor_account_id) REFERENCES accounts (id) ON DELETE SET NULL
+        );
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_dedupe
+          ON notifications (recipient_account_id, dedupe_key)
+          WHERE dedupe_key IS NOT NULL;
+        CREATE INDEX IF NOT EXISTS idx_notifications_recipient_unread
+          ON notifications (recipient_account_id, is_read, created_at DESC);
+
+        CREATE TABLE IF NOT EXISTS message_reports (
+          id TEXT PRIMARY KEY,
+          reporter_account_id TEXT NOT NULL,
+          target_account_id TEXT,
+          surface TEXT NOT NULL CHECK (surface IN ('private', 'global', 'room', 'profile')),
+          message_id TEXT,
+          conversation_or_room_id TEXT,
+          reason TEXT NOT NULL,
+          details TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'reviewed', 'dismissed', 'actioned')),
+          reviewed_by_account_id TEXT,
+          reviewed_at TEXT,
+          resolution_note TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (reporter_account_id) REFERENCES accounts (id) ON DELETE CASCADE,
+          FOREIGN KEY (target_account_id) REFERENCES accounts (id) ON DELETE SET NULL,
+          FOREIGN KEY (reviewed_by_account_id) REFERENCES accounts (id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_message_reports_status_created
+          ON message_reports (status, created_at DESC);
+
+        CREATE TABLE IF NOT EXISTS activity_events (
+          id TEXT PRIMARY KEY,
+          account_id TEXT,
+          owner_token_hash TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          summary TEXT NOT NULL,
+          case_id TEXT,
+          meta_json TEXT NOT NULL DEFAULT '{}',
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_activity_events_account_time
+          ON activity_events (account_id, created_at DESC);
+      `);
+
+      db.prepare(
+        'INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)',
+      ).run(7, 'v4_social_platform', new Date().toISOString());
+      db.exec('COMMIT;');
+    } catch (err) {
+      db.exec('ROLLBACK;');
+      throw err;
+    }
+  }
 }

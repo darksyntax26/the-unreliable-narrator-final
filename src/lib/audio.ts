@@ -69,6 +69,11 @@ class DetectiveAudioEngine {
   private activeSoundscape: CaseSoundscape | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private settings: AudioSettings = { muted: false, volume: 0.45 };
+  private musicSoundtrackActive = false;
+
+  setMusicSoundtrackActive(active: boolean): void {
+    this.musicSoundtrackActive = active;
+  }
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -134,44 +139,53 @@ class DetectiveAudioEngine {
     ambient.connect(this.masterGain);
     this.ambientGain = ambient;
 
-    // Gentle distant rain bed (filtered pink noise)
-    const rainSrc = ctx.createBufferSource();
-    rainSrc.buffer = this.getNoiseBuffer(ctx);
-    rainSrc.loop = true;
-    const rainFilter = ctx.createBiquadFilter();
-    rainFilter.type = 'bandpass';
-    rainFilter.frequency.value = 680;
-    rainFilter.Q.value = 0.55;
-    const rainGain = ctx.createGain();
-    rainGain.gain.value = 0.26;
-    rainSrc.connect(rainFilter);
-    rainFilter.connect(rainGain);
-    rainGain.connect(ambient);
-    rainSrc.start();
+    // Gentle distant rain bed (only plays when the main cinematic soundtrack is NOT active,
+    // so players never hear wind/static hiss competing with the detective score).
+    if (!this.musicSoundtrackActive) {
+      const rainSrc = ctx.createBufferSource();
+      rainSrc.buffer = this.getNoiseBuffer(ctx);
+      rainSrc.loop = true;
+      const rainFilter = ctx.createBiquadFilter();
+      rainFilter.type = 'bandpass';
+      rainFilter.frequency.value = 680;
+      rainFilter.Q.value = 0.55;
+      const rainGain = ctx.createGain();
+      rainGain.gain.value = 0.14;
+      rainSrc.connect(rainFilter);
+      rainFilter.connect(rainGain);
+      rainGain.connect(ambient);
+      rainSrc.start();
 
-    // Warm dark detective drone (low D minor fifth)
-    const freqs = [73.42, 110.0, 146.83];
-    for (let i = 0; i < freqs.length; i += 1) {
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const g = ctx.createGain();
-      osc.type = i === 0 ? 'sine' : 'triangle';
-      osc.frequency.value = freqs[i];
-      osc.detune.value = (i - 1) * 4;
-      filter.type = 'lowpass';
-      filter.frequency.value = i === 0 ? 175 : 290;
-      g.gain.value = i === 0 ? 0.26 : 0.06;
-      osc.connect(filter);
-      filter.connect(g);
-      g.connect(ambient);
-      osc.start();
+      // Warm dark detective drone (only active without the real musical score)
+      const freqs = [73.42, 110.0, 146.83];
+      for (let i = 0; i < freqs.length; i += 1) {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = i === 0 ? 'sine' : 'triangle';
+        osc.frequency.value = freqs[i];
+        osc.detune.value = (i - 1) * 4;
+        filter.type = 'lowpass';
+        filter.frequency.value = i === 0 ? 175 : 290;
+        g.gain.value = i === 0 ? 0.16 : 0.04;
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(ambient);
+        osc.start();
+      }
     }
 
-    // Sparse muted chime / felt-piano resonance every ~8s
+    // Sparse muted chime / felt-piano resonance every ~8s (yields when the main soundtrack plays)
     const notes = [293.66, 329.63, 349.23, 220.0, 261.63];
     let noteIdx = 0;
     this.ambientPulseTimer = window.setInterval(() => {
-      if (!this.ctx || !this.ambientGain || this.settings.muted || this.ctx.state !== 'running') {
+      if (
+        this.musicSoundtrackActive ||
+        !this.ctx ||
+        !this.ambientGain ||
+        this.settings.muted ||
+        this.ctx.state !== 'running'
+      ) {
         return;
       }
       const now = this.ctx.currentTime;
@@ -354,6 +368,8 @@ class DetectiveAudioEngine {
     let step = 0;
     const tick = () => {
       if (!this.ctx || this.settings.muted || this.ctx.state !== 'running') return;
+      // Avoid competing wind/noise bursts while the composed soundtrack is playing.
+      if (this.musicSoundtrackActive) return;
       step += 1;
       switch (scape) {
         case 'haveli_storm':
